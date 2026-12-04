@@ -1,5 +1,5 @@
 export const PERSONVERN_URL = "https://www.nav.no/personvern";
-export const KONTAKT_INFO_URL_AG = "https://arbeidsgiver.nav.no/kontakt-oss/";
+export const KONTAKT_INFO_URL_AG = "https://www.nav.no/arbeidsgiver/kontaktoss";
 export const KONTAKT_INFO_URL_SM = "https://www.nav.no/still-sporsmal";
 export const ARBEIDSGIVER_OPPFOLGING_INFO_URL =
   "https://www.nav.no/arbeidsgiver/oppfolging-sykmeldte";
