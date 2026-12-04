@@ -16,7 +16,8 @@
       "!!**/out",
       "!!**/public/mockServiceWorker.js",
       "!.github/skills/**/scripts",
-      "!nais"
+      "!nais",
+      "!**/*.md"
     ]
   },
   "formatter": {
