@@ -11,4 +11,6 @@ export const ARBEIDSGIVER_VIRKEMIDLER_OG_TILTAK_INFO_URL =
   "https://www.nav.no/arbeidsgiver/oppfolging-sykmeldte#virkemidler";
 export const VIDEOMOTE_INFO_URL =
   "https://www.nav.no/brukerstotte#videomote-med-nav";
+export const IDEBANKEN_SAMTALER_VED_SYKEFRAVAER_URL =
+  "https://idebanken.no/folge-opp-sykefravaer/samtaler-ved-sykefravaer";
 export const TIDSLINJE_URL = "/tidslinjen";

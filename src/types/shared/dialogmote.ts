@@ -7,4 +7,5 @@ export interface DialogmoteData {
   moteinnkalling?: Brev;
   referater: Referat[];
   motebehov?: Motebehov;
+  isTiltaksgruppe?: boolean;
 }

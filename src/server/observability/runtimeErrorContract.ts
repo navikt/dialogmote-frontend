@@ -24,6 +24,7 @@ export const RuntimeOperation = {
   MOTEBEHOV_COMPLETE: "motebehov_complete",
   MOTEBEHOV_FETCH: "motebehov_fetch",
   SYKMELDT_FETCH: "sykmeldt_fetch",
+  TILTAKSPAKKE_2_ASSESSMENT_FETCH: "tiltakspakke_2_assessment_fetch",
 } as const;
 
 export type RuntimeOperation =
@@ -39,6 +40,7 @@ const requestFailureMessage: Record<RuntimeOperation, string> = {
   motebehov_fetch: "Kunne ikke hente møtebehov",
   sykmeldt_fetch:
     "Kunne ikke hente sykmeldt for den innloggede lederens relasjon",
+  tiltakspakke_2_assessment_fetch: "Kunne ikke hente tiltakspakkevurdering",
 };
 
 const RuntimeErrorCode = {
@@ -214,14 +216,16 @@ export const logUpstreamRequestFailure = ({
 export const logResponseSchemaFailure = ({
   operation,
   targetApi,
+  method = "GET",
   validationError,
 }: Omit<RequestFailure, "error" | "method"> & {
+  method?: RequestFailure["method"];
   validationError: ZodError;
 }): void => {
   logRuntimeError({
     operation,
     targetApi,
-    method: "GET",
+    method,
     errorCode: "UPSTREAM_RESPONSE_SCHEMA_MISMATCH",
     validationError,
     diagnostics: {

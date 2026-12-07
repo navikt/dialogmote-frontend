@@ -6,10 +6,16 @@ import { MotebehovPanelSM } from "@/common/components/motebehov/panel/MotebehovP
 import MoteinnkallingPanel from "@/common/components/moteinnkalling/MoteinnkallingPanel";
 import { SykmeldtSide } from "@/common/components/page/SykmeldtSide";
 import ReferaterPanel from "@/common/components/referat/ReferaterPanel";
+import Dialogmote1PanelSM from "@/common/components/tiltakspakke2/Dialogmote1PanelSM";
+import DialogmoteMedNavPanel, {
+  getDialogmoteMedNavSkjemaType,
+} from "@/common/components/tiltakspakke2/DialogmoteMedNavPanel";
+import TrengerDuHjelpPanelSM from "@/common/components/tiltakspakke2/TrengerDuHjelpPanelSM";
 import UxSignalsPanel from "@/common/components/ux-signals-panel/ux-signals-panel";
 import InfoOmDialogmote from "@/common/components/veileder/InfoOmDialogmoter";
 import VeilederGuidePanel from "@/common/components/veileder/VeilederGuidePanel";
 import VideoPanel from "@/common/components/video/VideoPanel";
+import { isTiltakspakke2UiPreviewEnabled } from "@/common/publicEnv";
 
 const texts = {
   title: "Dialogmøter",
@@ -32,9 +38,25 @@ const Content = () => {
     );
   }
 
+  const isTiltakspakke2Preview =
+    isTiltakspakke2UiPreviewEnabled() &&
+    dialogmoteData.data?.isTiltaksgruppe === true;
+  const skjemaType = getDialogmoteMedNavSkjemaType(
+    dialogmoteData.data?.motebehov,
+  );
+
   return (
     <>
-      <MotebehovPanelSM motebehov={dialogmoteData.data?.motebehov} />
+      {isTiltakspakke2Preview && (
+        <>
+          <Dialogmote1PanelSM />
+          <DialogmoteMedNavPanel audience="sykmeldt" skjemaType={skjemaType} />
+          <TrengerDuHjelpPanelSM />
+        </>
+      )}
+      {(!isTiltakspakke2Preview || !skjemaType) && (
+        <MotebehovPanelSM motebehov={dialogmoteData.data?.motebehov} />
+      )}
       <MoteinnkallingPanel
         moteinnkalling={dialogmoteData.data?.moteinnkalling}
       />

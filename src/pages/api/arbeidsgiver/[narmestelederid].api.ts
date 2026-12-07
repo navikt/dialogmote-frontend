@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { fetchConcurrentDataAG } from "@/server/data/arbeidsgiver/fetchConcurrentDataAG";
 import { fetchSykmeldtAG } from "@/server/data/arbeidsgiver/fetchSykmeldtAG";
 import { mapDialogmoteDataAG } from "@/server/data/arbeidsgiver/mapDialogmoteDataAG";
+import { fetchTiltakspakke2TreatmentGroupForEmployer } from "@/server/data/tiltakspakke2/fetchTiltakspakke2TreatmentGroup";
 import { withUpstreamErrorResponse } from "@/server/observability/withUpstreamErrorResponse";
 import { logMissingMoteinnkallingAG } from "@/server/utils/logMissingMoteinnkallingAG";
 
@@ -17,15 +18,17 @@ const handler = async (
     return;
   }
 
-  const data = await fetchConcurrentDataAG(
-    req,
-    sykmeldtDTO.fnr,
-    narmestelederid,
-  );
+  const [data, isTiltaksgruppe] = await Promise.all([
+    fetchConcurrentDataAG(req, sykmeldtDTO.fnr, narmestelederid),
+    fetchTiltakspakke2TreatmentGroupForEmployer(req, sykmeldtDTO.orgnummer),
+  ]);
 
   if (data) {
     const { motebehov, brevArray } = data;
-    const mappedData = mapDialogmoteDataAG(motebehov, sykmeldtDTO, brevArray);
+    const mappedData = {
+      ...mapDialogmoteDataAG(motebehov, sykmeldtDTO, brevArray),
+      isTiltaksgruppe,
+    };
 
     await logMissingMoteinnkallingAG({
       narmestelederid,

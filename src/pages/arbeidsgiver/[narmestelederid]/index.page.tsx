@@ -8,7 +8,12 @@ import ArbeidsgiverSide from "@/common/components/page/ArbeidsgiverSide";
 import PersonvernInfo from "@/common/components/personvern/PersonvernInfo";
 import InfoTilArbeidsgiver from "@/common/components/referat/InfoTilArbeidsgiver";
 import ReferaterPanel from "@/common/components/referat/ReferaterPanel";
+import Dialogmote1PanelAG from "@/common/components/tiltakspakke2/Dialogmote1PanelAG";
+import DialogmoteMedNavPanel, {
+  getDialogmoteMedNavSkjemaType,
+} from "@/common/components/tiltakspakke2/DialogmoteMedNavPanel";
 import VideoPanel from "@/common/components/video/VideoPanel";
+import { isTiltakspakke2UiPreviewEnabled } from "@/common/publicEnv";
 import type { DialogmoteData } from "@/types/shared/dialogmote";
 
 const texts = {
@@ -33,9 +38,27 @@ const Content = ({ dialogmoteData }: Props) => {
     );
   }
 
+  const isTiltakspakke2Preview =
+    isTiltakspakke2UiPreviewEnabled() &&
+    dialogmoteData.data?.isTiltaksgruppe === true;
+  const skjemaType = getDialogmoteMedNavSkjemaType(
+    dialogmoteData.data?.motebehov,
+  );
+
   return (
     <>
-      <MotebehovPanelAG motebehov={dialogmoteData.data?.motebehov} />
+      {isTiltakspakke2Preview && (
+        <>
+          <Dialogmote1PanelAG />
+          <DialogmoteMedNavPanel
+            audience="arbeidsgiver"
+            skjemaType={skjemaType}
+          />
+        </>
+      )}
+      {(!isTiltakspakke2Preview || !skjemaType) && (
+        <MotebehovPanelAG motebehov={dialogmoteData.data?.motebehov} />
+      )}
       <MoteinnkallingPanel
         moteinnkalling={dialogmoteData.data?.moteinnkalling}
       />

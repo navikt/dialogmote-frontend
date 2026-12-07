@@ -16,6 +16,8 @@ export interface FetchOptions {
   responseType?: "json" | "arraybuffer";
   personIdent?: string;
   orgnummer?: string;
+  signal?: AbortSignal;
+  redirect?: RequestRedirect;
 }
 
 export const AUTHORIZATION_HEADER = "Authorization";
@@ -185,6 +187,7 @@ const getServerAllowedOrigins = (): Set<string> => {
     process.env.ISDIALOGMOTE_HOST,
     process.env.SYFOMOTEBEHOV_HOST,
     process.env.DINESYKMELDTE_BACKEND_HOST,
+    process.env.FLAGGSKIPET_HOST,
   ].filter(Boolean) as string[];
 
   const origins = new Set<string>();
@@ -249,6 +252,8 @@ async function request<ResponseData>({
       body: hasJsonBody ? JSON.stringify(data) : undefined,
       headers: defaultRequestHeaders({ options, hasJsonBody }),
       credentials: "include",
+      signal: options?.signal,
+      redirect: options?.redirect,
     });
   } catch (error) {
     if (isAbortError(error)) throw error;
