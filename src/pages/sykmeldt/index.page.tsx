@@ -75,7 +75,7 @@ const Content = ({ dialogmoteData }: Props) => {
 
 const Home: NextPage = () => {
   const dialogmoteData = useDialogmoteDataSM();
-  useTiltakspakke2Telemetry("oversikt_sykmeldt", dialogmoteData.data);
+  useTiltakspakke2Telemetry("oversikt_sykmeldt", dialogmoteData);
 
   return (
     <SykmeldtSide title={texts.title}>

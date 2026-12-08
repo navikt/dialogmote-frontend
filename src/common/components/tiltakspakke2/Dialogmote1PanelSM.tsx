@@ -77,7 +77,7 @@ const Dialogmote1PanelSM = () => (
       </Accordion.Item>
 
       <Accordion.Item onOpenChange={track.onOpenChange("bidrag")}>
-        <Accordion.Header>Hva forventes det at du bidrar med?</Accordion.Header>
+        <Accordion.Header>Hva forventes det at du bidrar med</Accordion.Header>
         <Accordion.Content>
           <List>
             <List.Item>

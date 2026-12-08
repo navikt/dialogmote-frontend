@@ -24,7 +24,7 @@ describe("Dialogmøte 1 panels", () => {
     ).toBeVisible();
     expect(
       screen.getByRole("button", {
-        name: "Hva forventes det at du bidrar med?",
+        name: "Hva forventes det at du bidrar med",
       }),
     ).toHaveAttribute("aria-expanded", "false");
   });

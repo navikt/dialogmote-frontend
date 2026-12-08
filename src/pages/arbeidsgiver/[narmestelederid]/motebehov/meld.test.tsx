@@ -1,8 +1,16 @@
-import { act, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  act,
+  render as renderWithoutDefaultCache,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import mockRouter from "next-router-mock";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { DIALOGMOTEDATA_AG } from "@/common/api/queries/arbeidsgiver/dialogmoteDataQueryAG";
+import { NotificationProvider } from "@/context/NotificationContext";
 import { createDialogmoteAG } from "@/mocks/data/factories/dialogmote";
 import { meldMotebehovAGFixture } from "@/mocks/data/fixtures/form";
 import { testServer } from "@/mocks/testServer";
@@ -272,21 +280,62 @@ describe("meld page arbeidsgiver", () => {
         ),
       );
 
-      const { user } = render(<MeldBehov />);
-      await user.type(
-        await screen.findByRole("textbox", { name: tiltakspakke2Label }),
-        "Dette er en begrunnelse",
-      );
-      await user.click(screen.getByRole("button", { name: "Be om møte" }));
+      try {
+        const { user } = render(<MeldBehov />);
+        await user.type(
+          await screen.findByRole("textbox", { name: tiltakspakke2Label }),
+          "Dette er en begrunnelse",
+        );
+        await user.click(screen.getByRole("button", { name: "Be om møte" }));
 
+        await waitFor(() =>
+          expect(apm.pushEvent).toHaveBeenCalledWith(
+            "aid_dialogmote",
+            expect.objectContaining({ hendelse: "sendt" }),
+            "aid",
+          ),
+        );
+      } finally {
+        push.mockRestore();
+      }
+    });
+
+    it("measures the view for the group the page settles on, not a cached group", async () => {
+      mockDialogmoteData("tiltak");
+      apm.pushEvent.mockClear();
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      queryClient.setQueryData(
+        [DIALOGMOTEDATA_AG],
+        createDialogmoteAG({ tiltakspakke2Gruppe: "ukjent" }),
+      );
+
+      renderWithoutDefaultCache(<MeldBehov />, {
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={queryClient}>
+            <NotificationProvider>{children}</NotificationProvider>
+          </QueryClientProvider>
+        ),
+      });
+
+      await screen.findByRole("textbox", { name: tiltakspakke2Label });
       await waitFor(() =>
         expect(apm.pushEvent).toHaveBeenCalledWith(
           "aid_dialogmote",
-          expect.objectContaining({ hendelse: "sendt" }),
+          expect.objectContaining({
+            hendelse: "vist",
+            gruppe: "tiltak",
+            variant: "tiltak",
+          }),
           "aid",
         ),
       );
-      push.mockRestore();
+      expect(apm.pushEvent).not.toHaveBeenCalledWith(
+        "aid_dialogmote",
+        expect.objectContaining({ gruppe: "ukjent" }),
+        "aid",
+      );
     });
 
     it("keeps the current form for the control group", async () => {

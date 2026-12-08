@@ -35,7 +35,7 @@ const MeldBehov = (): ReactElement => {
   const dialogmoteData = useDialogmoteDataAG();
   const { trackSendt } = useTiltakspakke2Telemetry(
     "meld_behov_arbeidsgiver",
-    dialogmoteData.data,
+    dialogmoteData,
   );
   const { mutate, isPending } = useSvarPaMotebehovAG({ onSaved: trackSendt });
 
