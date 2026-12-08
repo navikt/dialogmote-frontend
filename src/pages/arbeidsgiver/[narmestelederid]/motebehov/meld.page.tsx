@@ -5,7 +5,6 @@ import { useSvarPaMotebehovAG } from "@/common/api/queries/arbeidsgiver/motebeho
 import MeldBehovForm from "@/common/components/motebehov/MeldBehovForm";
 import { ArbeidsgiverMeldBehovGuidePanel } from "@/common/components/motebehov/SvarOgMeldBehovGuidePanels";
 import ArbeidsgiverSide from "@/common/components/page/ArbeidsgiverSide";
-import { isTiltakspakke2Preview } from "@/common/components/tiltakspakke2/isTiltakspakke2Preview";
 import MeldBehovIntroAG from "@/common/components/tiltakspakke2/MeldBehovIntroAG";
 import { useTiltakspakke2Telemetry } from "@/common/components/tiltakspakke2/useTiltakspakke2Telemetry";
 import { isTiltakspakke2UiPreviewEnabled } from "@/common/publicEnv";
@@ -33,7 +32,7 @@ const texts = {
 
 const MeldBehov = (): ReactElement => {
   const dialogmoteData = useDialogmoteDataAG();
-  const { settled, trackSendt } = useTiltakspakke2Telemetry(
+  const { settled, variant, trackSendt } = useTiltakspakke2Telemetry(
     "meld_behov_arbeidsgiver",
     dialogmoteData,
   );
@@ -51,7 +50,7 @@ const MeldBehov = (): ReactElement => {
     );
   }
 
-  const showTiltakspakke2 = isTiltakspakke2Preview(dialogmoteData.data);
+  const showTiltakspakke2 = variant === "tiltak";
   const begrunnelseLabels = showTiltakspakke2
     ? texts.tiltakspakke2FormLabels
     : texts.formLabels;

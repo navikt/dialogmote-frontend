@@ -8,10 +8,11 @@ import type { DialogmoteData } from "@/types/shared/dialogmote";
 import { isTiltakspakke2Preview } from "./isTiltakspakke2Preview";
 
 /**
- * Reports one view per page mount once the first request of the mount has
- * settled the group. A cached group can be replaced by the refetch on mount,
- * so pages that send data wait for `settled` as well. The group is absent
- * while the feature is off, so nothing is reported then.
+ * Locks the data from the first settled request of a page mount, so the view,
+ * the rendered variant and the sent request all use the same group. A cached
+ * group can be replaced by the refetch on mount, and a later refetch can change
+ * the group. The group is absent while the feature is off, so nothing is
+ * reported then.
  */
 export const useTiltakspakke2Telemetry = (
   flate: Tiltakspakke2Flate,
@@ -22,21 +23,26 @@ export const useTiltakspakke2Telemetry = (
   }: Pick<UseQueryResult<DialogmoteData>, "data" | "isFetching" | "isPending">,
 ) => {
   const requestSettled = !isFetching && !isPending;
-  const [settled, setSettled] = useState(requestSettled);
-  if (!settled && requestSettled) setSettled(true);
+  const [settledVisit, setSettledVisit] = useState<
+    { data?: DialogmoteData } | undefined
+  >(() => (requestSettled ? { data } : undefined));
+  if (settledVisit === undefined && requestSettled) setSettledVisit({ data });
 
-  const gruppe = data?.tiltakspakke2Gruppe;
-  const variant = isTiltakspakke2Preview(data) ? "tiltak" : "standard";
+  const gruppe = settledVisit?.data?.tiltakspakke2Gruppe;
+  const variant = isTiltakspakke2Preview(settledVisit?.data)
+    ? "tiltak"
+    : "standard";
   const viewReported = useRef(false);
 
   useEffect(() => {
-    if (viewReported.current || !settled || gruppe === undefined) return;
+    if (viewReported.current || gruppe === undefined) return;
     viewReported.current = true;
     trackTiltakspakke2({ hendelse: "vist", flate, gruppe, variant });
-  }, [flate, gruppe, variant, settled]);
+  }, [flate, gruppe, variant]);
 
   return {
-    settled,
+    settled: settledVisit !== undefined,
+    variant,
     trackSendt: () => {
       if (gruppe === undefined) return;
       trackTiltakspakke2({ hendelse: "sendt", flate, gruppe, variant });

@@ -301,7 +301,7 @@ describe("meld page arbeidsgiver", () => {
       }
     });
 
-    it("waits for a cached group to be refreshed before it can be sent and measured", async () => {
+    it("uses the group from the first settled request of the visit for the form and the measurements", async () => {
       vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_UI_PREVIEW_ENABLED", "true");
       apm.pushEvent.mockClear();
       let releaseRefetch = () => {};
@@ -342,8 +342,15 @@ describe("meld page arbeidsgiver", () => {
       ).not.toBeInTheDocument();
 
       releaseRefetch();
+      await screen.findByRole("textbox", { name: tiltakspakke2Label });
+      act(() => {
+        queryClient.setQueryData(
+          [DIALOGMOTEDATA_AG],
+          createDialogmoteAG({ tiltakspakke2Gruppe: "ukjent" }),
+        );
+      });
       await user.type(
-        await screen.findByRole("textbox", { name: tiltakspakke2Label }),
+        screen.getByRole("textbox", { name: tiltakspakke2Label }),
         "Dette er en begrunnelse",
       );
       await user.click(screen.getByRole("button", { name: "Be om møte" }));
