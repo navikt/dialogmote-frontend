@@ -33,7 +33,7 @@ const texts = {
 
 const MeldBehov = (): ReactElement => {
   const dialogmoteData = useDialogmoteDataAG();
-  const { trackSendt } = useTiltakspakke2Telemetry(
+  const { settled, trackSendt } = useTiltakspakke2Telemetry(
     "meld_behov_arbeidsgiver",
     dialogmoteData,
   );
@@ -43,7 +43,7 @@ const MeldBehov = (): ReactElement => {
     mutate(motebehovSvar);
   };
 
-  if (isTiltakspakke2UiPreviewEnabled() && dialogmoteData.isLoading) {
+  if (isTiltakspakke2UiPreviewEnabled() && !settled) {
     return (
       <ArbeidsgiverSide title={texts.title}>
         <Skeleton variant="rectangle" width="100%" height="24rem" />

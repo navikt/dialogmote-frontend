@@ -5,6 +5,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { HttpResponse, http } from "msw";
 import mockRouter from "next-router-mock";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -300,9 +301,25 @@ describe("meld page arbeidsgiver", () => {
       }
     });
 
-    it("measures the view for the group the page settles on, not a cached group", async () => {
-      mockDialogmoteData("tiltak");
+    it("waits for a cached group to be refreshed before it can be sent and measured", async () => {
+      vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_UI_PREVIEW_ENABLED", "true");
       apm.pushEvent.mockClear();
+      let releaseRefetch = () => {};
+      const refetchReleased = new Promise<void>((resolve) => {
+        releaseRefetch = resolve;
+      });
+      testServer.use(
+        http.get("*/api/arbeidsgiver/*", async () => {
+          await refetchReleased;
+          return HttpResponse.json(
+            createDialogmoteAG({ tiltakspakke2Gruppe: "tiltak" }),
+          );
+        }),
+        http.post(
+          "*/api/arbeidsgiver/motebehov",
+          () => new HttpResponse(null, { status: 200 }),
+        ),
+      );
       const queryClient = new QueryClient({
         defaultOptions: { queries: { retry: false } },
       });
@@ -310,6 +327,7 @@ describe("meld page arbeidsgiver", () => {
         [DIALOGMOTEDATA_AG],
         createDialogmoteAG({ tiltakspakke2Gruppe: "ukjent" }),
       );
+      const user = userEvent.setup({ delay: null });
 
       renderWithoutDefaultCache(<MeldBehov />, {
         wrapper: ({ children }) => (
@@ -319,18 +337,29 @@ describe("meld page arbeidsgiver", () => {
         ),
       });
 
-      await screen.findByRole("textbox", { name: tiltakspakke2Label });
-      await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Be om møte" }),
+      ).not.toBeInTheDocument();
+
+      releaseRefetch();
+      await user.type(
+        await screen.findByRole("textbox", { name: tiltakspakke2Label }),
+        "Dette er en begrunnelse",
+      );
+      await user.click(screen.getByRole("button", { name: "Be om møte" }));
+
+      const measured = (hendelse: string) =>
         expect(apm.pushEvent).toHaveBeenCalledWith(
           "aid_dialogmote",
           expect.objectContaining({
-            hendelse: "vist",
+            hendelse,
             gruppe: "tiltak",
             variant: "tiltak",
           }),
           "aid",
-        ),
-      );
+        );
+      await waitFor(() => measured("sendt"));
+      measured("vist");
       expect(apm.pushEvent).not.toHaveBeenCalledWith(
         "aid_dialogmote",
         expect.objectContaining({ gruppe: "ukjent" }),
