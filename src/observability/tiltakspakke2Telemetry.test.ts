@@ -40,7 +40,7 @@ describe("trackTiltakspakke2", () => {
       },
     ],
     [
-      "content use as treatment-group use, since only that variant has the content",
+      "content use without a group, since only the page view carries the group",
       {
         hendelse: "aapnet",
         flate: "oversikt_arbeidsgiver",
@@ -50,8 +50,6 @@ describe("trackTiltakspakke2", () => {
         hendelse: "aapnet",
         flate: "oversikt_arbeidsgiver",
         element: "unntak",
-        gruppe: "tiltak",
-        variant: "tiltak",
       },
     ],
   ])("reports %s", (_name, event, attributes) => {

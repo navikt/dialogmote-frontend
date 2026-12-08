@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import {
   act,
   render as renderWithoutDefaultCache,
@@ -372,6 +376,54 @@ describe("meld page arbeidsgiver", () => {
         expect.objectContaining({ gruppe: "ukjent" }),
         "aid",
       );
+    });
+
+    it("waits for a refetch paused while offline before it locks the group", async () => {
+      apm.pushEvent.mockClear();
+      mockDialogmoteData("tiltak");
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      queryClient.setQueryData(
+        [DIALOGMOTEDATA_AG],
+        createDialogmoteAG({ tiltakspakke2Gruppe: "ukjent" }),
+      );
+      onlineManager.setOnline(false);
+      try {
+        renderWithoutDefaultCache(<MeldBehov />, {
+          wrapper: ({ children }) => (
+            <QueryClientProvider client={queryClient}>
+              <NotificationProvider>{children}</NotificationProvider>
+            </QueryClientProvider>
+          ),
+        });
+
+        expect(
+          screen.queryByRole("button", { name: "Be om møte" }),
+        ).not.toBeInTheDocument();
+
+        act(() => onlineManager.setOnline(true));
+
+        expect(
+          await screen.findByRole("textbox", { name: tiltakspakke2Label }),
+        ).toBeInTheDocument();
+        expect(apm.pushEvent).toHaveBeenCalledWith(
+          "aid_dialogmote",
+          expect.objectContaining({
+            hendelse: "vist",
+            gruppe: "tiltak",
+            variant: "tiltak",
+          }),
+          "aid",
+        );
+        expect(apm.pushEvent).not.toHaveBeenCalledWith(
+          "aid_dialogmote",
+          expect.objectContaining({ gruppe: "ukjent" }),
+          "aid",
+        );
+      } finally {
+        onlineManager.setOnline(true);
+      }
     });
 
     it("keeps the current form for the control group", async () => {

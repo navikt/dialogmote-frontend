@@ -46,14 +46,10 @@ export type Tiltakspakke2Flate = z.infer<typeof flateSchema>;
 export type Tiltakspakke2Element = z.infer<typeof elementSchema>;
 export type Tiltakspakke2Event = z.infer<typeof eventSchema>;
 
-const toAttributes = (event: Tiltakspakke2Event): Record<string, string> =>
-  "element" in event
-    ? // The content exists only in the treatment variant.
-      { ...FIXED_ATTRIBUTES, ...event, gruppe: "tiltak", variant: "tiltak" }
-    : { ...FIXED_ATTRIBUTES, ...event };
-
 /**
  * Reports tiltakspakke 2 use to Grafana Faro as closed categories only.
+ * Only `vist` and `sendt` carry the group: the panels render from live data,
+ * so content use is counted per element and not attributed to a group.
  * Browser events are incomplete, so missing events are not zero use.
  */
 export const trackTiltakspakke2 = (event: Tiltakspakke2Event): void => {
@@ -61,7 +57,11 @@ export const trackTiltakspakke2 = (event: Tiltakspakke2Event): void => {
     if (!isInitialized()) return;
     const parsed = eventSchema.safeParse(event);
     if (!parsed.success) return;
-    pushEvent(EVENT_NAME, toAttributes(parsed.data), EVENT_DOMAIN);
+    pushEvent(
+      EVENT_NAME,
+      { ...FIXED_ATTRIBUTES, ...parsed.data },
+      EVENT_DOMAIN,
+    );
   } catch {
     // Measurement must never break the page.
   }

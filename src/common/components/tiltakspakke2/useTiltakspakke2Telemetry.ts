@@ -7,31 +7,39 @@ import {
 import type { DialogmoteData } from "@/types/shared/dialogmote";
 import { isTiltakspakke2Preview } from "./isTiltakspakke2Preview";
 
+type Visit = {
+  gruppe: DialogmoteData["tiltakspakke2Gruppe"];
+  variant: "tiltak" | "standard";
+};
+
+const toVisit = (data: DialogmoteData | undefined): Visit => ({
+  gruppe: data?.tiltakspakke2Gruppe,
+  variant: isTiltakspakke2Preview(data) ? "tiltak" : "standard",
+});
+
 /**
- * Locks the data from the first settled request of a page mount, so the view,
- * the rendered variant and the sent request all use the same group. A cached
- * group can be replaced by the refetch on mount, and a later refetch can change
- * the group. The group is absent while the feature is off, so nothing is
- * reported then.
+ * Locks the group from the first finished request of a page mount, so the
+ * view, the rendered variant and the sent request all use the same group. A
+ * cached group can be replaced by the refetch on mount, also one paused while
+ * offline, and a later refetch can change the group. The group is absent while
+ * the feature is off, so nothing is reported then.
  */
 export const useTiltakspakke2Telemetry = (
   flate: Tiltakspakke2Flate,
   {
     data,
-    isFetching,
+    fetchStatus,
     isPending,
-  }: Pick<UseQueryResult<DialogmoteData>, "data" | "isFetching" | "isPending">,
+  }: Pick<UseQueryResult<DialogmoteData>, "data" | "fetchStatus" | "isPending">,
 ) => {
-  const requestSettled = !isFetching && !isPending;
-  const [settledVisit, setSettledVisit] = useState<
-    { data?: DialogmoteData } | undefined
-  >(() => (requestSettled ? { data } : undefined));
-  if (settledVisit === undefined && requestSettled) setSettledVisit({ data });
+  const requestFinished = fetchStatus === "idle" && !isPending;
+  const [visit, setVisit] = useState<Visit | undefined>(() =>
+    requestFinished ? toVisit(data) : undefined,
+  );
+  if (visit === undefined && requestFinished) setVisit(toVisit(data));
 
-  const gruppe = settledVisit?.data?.tiltakspakke2Gruppe;
-  const variant = isTiltakspakke2Preview(settledVisit?.data)
-    ? "tiltak"
-    : "standard";
+  const gruppe = visit?.gruppe;
+  const variant = visit?.variant ?? "standard";
   const viewReported = useRef(false);
 
   useEffect(() => {
@@ -41,7 +49,7 @@ export const useTiltakspakke2Telemetry = (
   }, [flate, gruppe, variant]);
 
   return {
-    settled: settledVisit !== undefined,
+    settled: visit !== undefined,
     variant,
     trackSendt: () => {
       if (gruppe === undefined) return;
