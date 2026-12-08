@@ -259,6 +259,36 @@ describe("meld page arbeidsgiver", () => {
       await waitFor(() => measured("sendt"));
     });
 
+    it("measures a saved request even when the navigation afterwards fails", async () => {
+      mockDialogmoteData("tiltak");
+      apm.pushEvent.mockClear();
+      const push = vi
+        .spyOn(mockRouter, "push")
+        .mockRejectedValueOnce(new Error("Navigation failed"));
+      testServer.use(
+        http.post(
+          "*/api/arbeidsgiver/motebehov",
+          () => new HttpResponse(null, { status: 200 }),
+        ),
+      );
+
+      const { user } = render(<MeldBehov />);
+      await user.type(
+        await screen.findByRole("textbox", { name: tiltakspakke2Label }),
+        "Dette er en begrunnelse",
+      );
+      await user.click(screen.getByRole("button", { name: "Be om møte" }));
+
+      await waitFor(() =>
+        expect(apm.pushEvent).toHaveBeenCalledWith(
+          "aid_dialogmote",
+          expect.objectContaining({ hendelse: "sendt" }),
+          "aid",
+        ),
+      );
+      push.mockRestore();
+    });
+
     it("keeps the current form for the control group", async () => {
       mockDialogmoteData("kontroll");
 

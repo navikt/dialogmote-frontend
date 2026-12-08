@@ -32,17 +32,15 @@ const texts = {
 };
 
 const MeldBehov = (): ReactElement => {
-  const { mutateAsync, isPending } = useSvarPaMotebehovAG();
   const dialogmoteData = useDialogmoteDataAG();
   const { trackSendt } = useTiltakspakke2Telemetry(
     "meld_behov_arbeidsgiver",
     dialogmoteData.data,
   );
+  const { mutate, isPending } = useSvarPaMotebehovAG({ onSaved: trackSendt });
 
   const submitSvar = (motebehovSvar: MotebehovSvarRequest) => {
-    // mutateAsync settles even after the success handler navigates away.
-    // useSvarPaMotebehovAG shows the error toast on failure.
-    mutateAsync(motebehovSvar).then(trackSendt, () => undefined);
+    mutate(motebehovSvar);
   };
 
   if (isTiltakspakke2UiPreviewEnabled() && dialogmoteData.isLoading) {

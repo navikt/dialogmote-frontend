@@ -1,4 +1,5 @@
 import { BodyLong, Skeleton } from "@navikt/ds-react";
+import type { UseQueryResult } from "@tanstack/react-query";
 import type { NextPage } from "next";
 import { useDialogmoteDataSM } from "@/common/api/queries/sykmeldt/dialogmoteDataQuerySM";
 import { KontaktOssLink } from "@/common/components/kontaktoss/KontaktOssLink";
@@ -17,6 +18,7 @@ import UxSignalsPanel from "@/common/components/ux-signals-panel/ux-signals-pane
 import InfoOmDialogmote from "@/common/components/veileder/InfoOmDialogmoter";
 import VeilederGuidePanel from "@/common/components/veileder/VeilederGuidePanel";
 import VideoPanel from "@/common/components/video/VideoPanel";
+import type { DialogmoteData } from "@/types/shared/dialogmote";
 
 const texts = {
   title: "Dialogmøter",
@@ -27,9 +29,11 @@ const texts = {
     "Det første dialogmøtet har du med lederen din. Senere i forløpet er det dialogmøte med Nav.",
 };
 
-const Content = () => {
-  const dialogmoteData = useDialogmoteDataSM();
+interface Props {
+  dialogmoteData: UseQueryResult<DialogmoteData>;
+}
 
+const Content = ({ dialogmoteData }: Props) => {
   if (dialogmoteData.isLoading) {
     return (
       <Skeleton
@@ -75,7 +79,7 @@ const Home: NextPage = () => {
 
   return (
     <SykmeldtSide title={texts.title}>
-      <Content />
+      <Content dialogmoteData={dialogmoteData} />
 
       {/* For booking interviews July 2025 */}
       <UxSignalsPanel />

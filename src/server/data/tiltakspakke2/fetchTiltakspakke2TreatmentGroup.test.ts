@@ -94,15 +94,19 @@ describe("fetchTiltakspakke2TreatmentGroup", () => {
     );
   });
 
-  it("does not call Flaggskipet or report a group when the feature is disabled", async () => {
-    mocks.enabled = false;
+  it.each([false, true])(
+    "does not call Flaggskipet or report a group when the feature is disabled (mock backend: %s)",
+    async (isMockBackend) => {
+      mocks.enabled = false;
+      mocks.isMockBackend = isMockBackend;
 
-    await expect(
-      fetchTiltakspakke2TreatmentGroupForPerson(req),
-    ).resolves.toBeUndefined();
+      await expect(
+        fetchTiltakspakke2TreatmentGroupForPerson(req),
+      ).resolves.toBeUndefined();
 
-    expect(mocks.post).not.toHaveBeenCalled();
-  });
+      expect(mocks.post).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     ["the host", { host: "" }],
@@ -141,6 +145,14 @@ describe("fetchTiltakspakke2TreatmentGroup", () => {
 
   it("fails closed when Flaggskipet returns a diagnosed upstream error", async () => {
     mocks.post.mockRejectedValue(new LoggedUpstreamError(503));
+
+    await expect(fetchTiltakspakke2TreatmentGroupForPerson(req)).resolves.toBe(
+      "ukjent",
+    );
+  });
+
+  it("fails closed when the optional lookup cannot validate the login", async () => {
+    mocks.post.mockRejectedValue(new Error("JWKS unavailable"));
 
     await expect(fetchTiltakspakke2TreatmentGroupForPerson(req)).resolves.toBe(
       "ukjent",

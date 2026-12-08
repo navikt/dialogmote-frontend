@@ -1,7 +1,6 @@
 import { logger } from "@navikt/next-logger";
 import type { NextApiRequest } from "next";
 import { z } from "zod";
-import { isAbortError } from "@/common/api/fetch/errors";
 import { TokenXTargetApi } from "@/server/auth/tokenXExchange";
 import { LoggedUpstreamError } from "@/server/observability/LoggedUpstreamError";
 import {
@@ -134,19 +133,16 @@ const fetchTreatmentGroup = async (
   try {
     return toGruppe(await getAssessment(req, endpoint, data), orgnummer);
   } catch (error) {
-    if (error instanceof LoggedUpstreamError) {
-      return "ukjent";
-    }
-    if (isAbortError(error)) {
+    // The lookup is optional: no failure may take down the required page data.
+    if (!(error instanceof LoggedUpstreamError)) {
       logUpstreamRequestFailure({
         operation: RuntimeOperation.TILTAKSPAKKE_2_ASSESSMENT_FETCH,
         targetApi: TokenXTargetApi.FLAGGSKIPET,
         method: "POST",
         error,
       });
-      return "ukjent";
     }
-    throw error;
+    return "ukjent";
   }
 };
 
@@ -155,8 +151,8 @@ export const fetchTiltakspakke2TreatmentGroupForEmployer = async (
   req: NextApiRequest,
   orgnummer: string,
 ): Promise<Tiltakspakke2Gruppe | undefined> => {
-  if (isMockBackend) return "tiltak";
   if (!isFeatureEnabled()) return undefined;
+  if (isMockBackend) return "tiltak";
   const baseUrl = getFlaggskipetBaseUrl();
   if (!baseUrl) return "ukjent";
   if (!/^\d{9}$/.test(orgnummer)) {
@@ -177,8 +173,8 @@ export const fetchTiltakspakke2TreatmentGroupForEmployer = async (
 export const fetchTiltakspakke2TreatmentGroupForPerson = async (
   req: NextApiRequest,
 ): Promise<Tiltakspakke2Gruppe | undefined> => {
-  if (isMockBackend) return "tiltak";
   if (!isFeatureEnabled()) return undefined;
+  if (isMockBackend) return "tiltak";
   const baseUrl = getFlaggskipetBaseUrl();
   if (!baseUrl) return "ukjent";
 
