@@ -1,5 +1,5 @@
 import { PersonHeadsetIcon } from "@navikt/aksel-icons";
-import { BodyShort, InfoCard, LinkCard, List } from "@navikt/ds-react";
+import { InfoCard, LinkCard, List } from "@navikt/ds-react";
 import NextLink from "next/link";
 import { Events } from "@/common/analytics/events";
 import CircledIcon from "@/common/components/icon/CircledIcon";
@@ -15,7 +15,6 @@ const TrengerDuHjelpPanelSM = () => {
         <InfoCard.Title>Trenger du hjelp med noe annet?</InfoCard.Title>
       </InfoCard.Header>
       <InfoCard.Content>
-        <BodyShort>Kontakt oss hvis</BodyShort>
         <List>
           <List.Item>det er vanskelig å snakke med lederen din</List.Item>
           <List.Item>du har spørsmål om sykepenger</List.Item>
