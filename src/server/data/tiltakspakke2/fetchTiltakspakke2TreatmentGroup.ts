@@ -11,6 +11,7 @@ import {
 } from "@/server/observability/runtimeErrorContract";
 import { tokenXFetchPost } from "@/server/tokenXFetch/tokenXFetchPost";
 import serverEnv, { isMockBackend } from "@/server/utils/serverEnv";
+import type { Tiltakspakke2Gruppe } from "@/types/shared/tiltakspakke2";
 
 const TILTAKSPAKKE_2_ID = "DIALOGMOTE_TILTAKSPAKKE_2";
 const FLAGGSKIPET_TIMEOUT_MS = 3000;
@@ -31,20 +32,36 @@ const assessmentResponseSchema = z.array(
 );
 
 type AssessmentResponse = z.infer<typeof assessmentResponseSchema>;
+type Deltakelse =
+  AssessmentResponse[number]["virksomheter"][number]["deltakelse"];
 
-const isTreatmentGroup = (
+// Ordered by precedence: a person with any employer in the treatment group sees the treatment UI.
+const GRUPPE_BY_DELTAKELSE: ReadonlyArray<[Deltakelse, Tiltakspakke2Gruppe]> = [
+  ["TILTAKSGRUPPE", "tiltak"],
+  ["KONTROLLGRUPPE", "kontroll"],
+  ["UTENFOR_SCOPE", "utenfor_scope"],
+];
+
+const toGruppe = (
   assessments: AssessmentResponse,
   orgnummer?: string,
-): boolean =>
-  assessments.some(
-    ({ tiltakspakkeId, virksomheter }) =>
-      tiltakspakkeId === TILTAKSPAKKE_2_ID &&
-      virksomheter.some(
+): Tiltakspakke2Gruppe => {
+  const deltakelser = new Set(
+    assessments
+      .filter(({ tiltakspakkeId }) => tiltakspakkeId === TILTAKSPAKKE_2_ID)
+      .flatMap(({ virksomheter }) => virksomheter)
+      .filter(
         (virksomhet) =>
-          virksomhet.deltakelse === "TILTAKSGRUPPE" &&
-          (orgnummer === undefined || virksomhet.orgnummer === orgnummer),
-      ),
+          orgnummer === undefined || virksomhet.orgnummer === orgnummer,
+      )
+      .map(({ deltakelse }) => deltakelse),
   );
+  return (
+    GRUPPE_BY_DELTAKELSE.find(([deltakelse]) =>
+      deltakelser.has(deltakelse),
+    )?.[1] ?? "ukjent"
+  );
+};
 
 const getAssessment = async (
   req: NextApiRequest,
@@ -113,15 +130,12 @@ const fetchTreatmentGroup = async (
   endpoint: string,
   orgnummer?: string,
   data?: { orgnumre: string[] },
-): Promise<boolean> => {
+): Promise<Tiltakspakke2Gruppe> => {
   try {
-    return isTreatmentGroup(
-      await getAssessment(req, endpoint, data),
-      orgnummer,
-    );
+    return toGruppe(await getAssessment(req, endpoint, data), orgnummer);
   } catch (error) {
     if (error instanceof LoggedUpstreamError) {
-      return false;
+      return "ukjent";
     }
     if (isAbortError(error)) {
       logUpstreamRequestFailure({
@@ -130,25 +144,26 @@ const fetchTreatmentGroup = async (
         method: "POST",
         error,
       });
-      return false;
+      return "ukjent";
     }
     throw error;
   }
 };
 
+/** Returns undefined when the feature is off, so no group is reported or measured. */
 export const fetchTiltakspakke2TreatmentGroupForEmployer = async (
   req: NextApiRequest,
   orgnummer: string,
-): Promise<boolean> => {
-  if (isMockBackend) return true;
-  if (!isFeatureEnabled()) return false;
+): Promise<Tiltakspakke2Gruppe | undefined> => {
+  if (isMockBackend) return "tiltak";
+  if (!isFeatureEnabled()) return undefined;
   const baseUrl = getFlaggskipetBaseUrl();
-  if (!baseUrl) return false;
+  if (!baseUrl) return "ukjent";
   if (!/^\d{9}$/.test(orgnummer)) {
     logger.warn(
       "Skipping Flaggskipet assessment due to invalid employer orgnummer",
     );
-    return false;
+    return "ukjent";
   }
 
   return fetchTreatmentGroup(
@@ -161,11 +176,11 @@ export const fetchTiltakspakke2TreatmentGroupForEmployer = async (
 
 export const fetchTiltakspakke2TreatmentGroupForPerson = async (
   req: NextApiRequest,
-): Promise<boolean> => {
-  if (isMockBackend) return true;
-  if (!isFeatureEnabled()) return false;
+): Promise<Tiltakspakke2Gruppe | undefined> => {
+  if (isMockBackend) return "tiltak";
+  if (!isFeatureEnabled()) return undefined;
   const baseUrl = getFlaggskipetBaseUrl();
-  if (!baseUrl) return false;
+  if (!baseUrl) return "ukjent";
 
   return fetchTreatmentGroup(
     req,

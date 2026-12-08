@@ -18,7 +18,7 @@ const handler = async (
     return;
   }
 
-  const [data, isTiltaksgruppe] = await Promise.all([
+  const [data, tiltakspakke2Gruppe] = await Promise.all([
     fetchConcurrentDataAG(req, sykmeldtDTO.fnr, narmestelederid),
     fetchTiltakspakke2TreatmentGroupForEmployer(req, sykmeldtDTO.orgnummer),
   ]);
@@ -27,7 +27,7 @@ const handler = async (
     const { motebehov, brevArray } = data;
     const mappedData = {
       ...mapDialogmoteDataAG(motebehov, sykmeldtDTO, brevArray),
-      isTiltaksgruppe,
+      tiltakspakke2Gruppe,
     };
 
     await logMissingMoteinnkallingAG({

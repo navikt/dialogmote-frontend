@@ -1,12 +1,24 @@
 import { act, waitFor, within } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import mockRouter from "next-router-mock";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { createDialogmoteAG } from "@/mocks/data/factories/dialogmote";
 import { meldMotebehovAGFixture } from "@/mocks/data/fixtures/form";
 import { testServer } from "@/mocks/testServer";
 import MeldBehov from "@/pages/arbeidsgiver/[narmestelederid]/motebehov/meld.page";
+import type { Tiltakspakke2Gruppe } from "@/types/shared/tiltakspakke2";
 import { render, screen } from "../../../../test/testUtils";
+
+const apm = vi.hoisted(() => ({
+  isInitialized: vi.fn(() => true),
+  pushEvent: vi.fn(),
+}));
+
+vi.mock("@nais/apm", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@nais/apm")>()),
+  ...apm,
+}));
 
 describe("meld page arbeidsgiver", () => {
   beforeEach(() => {
@@ -142,6 +154,126 @@ describe("meld page arbeidsgiver", () => {
           },
         }),
       );
+    });
+  });
+
+  describe("tiltakspakke 2", () => {
+    const tiltakspakke2Label =
+      "Hvorfor ønsker du et dialogmøte med Nav? (Må fylles ut)";
+
+    const mockDialogmoteData = (tiltakspakke2Gruppe: Tiltakspakke2Gruppe) => {
+      vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_UI_PREVIEW_ENABLED", "true");
+      testServer.use(
+        http.get("*/api/arbeidsgiver/*", () =>
+          HttpResponse.json(createDialogmoteAG({ tiltakspakke2Gruppe })),
+        ),
+      );
+    };
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it("explains what Nav can contribute and sends the new question to the tiltaksgruppe", async () => {
+      mockDialogmoteData("tiltak");
+      const requestResolver = vi.fn();
+      testServer.use(
+        http.post("*/api/arbeidsgiver/motebehov", async ({ request }) => {
+          requestResolver(await request.json());
+          return new HttpResponse(null, { status: 200 });
+        }),
+      );
+
+      const { user } = render(<MeldBehov />);
+
+      expect(
+        await screen.findByRole("heading", {
+          name: "Dette kan Nav bidra med i møtet",
+        }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("link", { name: /Kontakt hjelpemiddelsentralen/ }),
+      ).toHaveAttribute(
+        "href",
+        "https://www.nav.no/arbeidsgiver/hjelpemiddelsentral",
+      );
+
+      await user.type(
+        screen.getByRole("textbox", { name: tiltakspakke2Label }),
+        "Dette er en begrunnelse",
+      );
+      await user.click(screen.getByRole("button", { name: "Be om møte" }));
+
+      await waitFor(() =>
+        expect(requestResolver).toHaveBeenCalledWith(
+          expect.objectContaining({
+            formSubmission: expect.objectContaining({
+              formSnapshot: expect.objectContaining({
+                fieldSnapshots: expect.arrayContaining([
+                  {
+                    fieldId: "begrunnelseText",
+                    fieldType: "TEXT",
+                    label: tiltakspakke2Label,
+                    value: "Dette er en begrunnelse",
+                    description:
+                      "Beskriv kort hva du vil ta opp i møtet og hva du ønsker at Nav bidrar med. Ikke skriv sensitiv informasjon, for eksempel detaljerte opplysninger om helse.",
+                  },
+                ]),
+              }),
+            }),
+          }),
+        ),
+      );
+    });
+
+    it("measures the view and the sent request for the tiltaksgruppe", async () => {
+      mockDialogmoteData("tiltak");
+      apm.pushEvent.mockClear();
+      testServer.use(
+        http.post(
+          "*/api/arbeidsgiver/motebehov",
+          () => new HttpResponse(null, { status: 200 }),
+        ),
+      );
+      const measured = (hendelse: string) =>
+        expect(apm.pushEvent).toHaveBeenCalledWith(
+          "aid_dialogmote",
+          expect.objectContaining({
+            hendelse,
+            flate: "meld_behov_arbeidsgiver",
+            gruppe: "tiltak",
+            variant: "tiltak",
+          }),
+          "aid",
+        );
+
+      const { user } = render(<MeldBehov />);
+
+      await waitFor(() => measured("vist"));
+      await user.type(
+        await screen.findByRole("textbox", { name: tiltakspakke2Label }),
+        "Dette er en begrunnelse",
+      );
+      await user.click(screen.getByRole("button", { name: "Be om møte" }));
+
+      await waitFor(() => measured("sendt"));
+    });
+
+    it("keeps the current form for the control group", async () => {
+      mockDialogmoteData("kontroll");
+
+      render(<MeldBehov />);
+
+      expect(
+        await screen.findByRole("textbox", {
+          name: "Hvorfor ønsker du et dialogmøte? (Må fylles ut)",
+        }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("heading", {
+          name: "Dette kan Nav bidra med i møtet",
+        }),
+      ).not.toBeInTheDocument();
     });
   });
 

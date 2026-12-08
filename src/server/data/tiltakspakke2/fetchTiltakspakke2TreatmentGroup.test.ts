@@ -65,7 +65,7 @@ describe("fetchTiltakspakke2TreatmentGroup", () => {
 
     await expect(
       fetchTiltakspakke2TreatmentGroupForEmployer(req, orgnummer),
-    ).resolves.toBe(true);
+    ).resolves.toBe("tiltak");
 
     expect(mocks.post).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -83,7 +83,7 @@ describe("fetchTiltakspakke2TreatmentGroup", () => {
     );
 
     await expect(fetchTiltakspakke2TreatmentGroupForPerson(req)).resolves.toBe(
-      true,
+      "tiltak",
     );
 
     expect(mocks.post).toHaveBeenCalledWith(
@@ -94,12 +94,12 @@ describe("fetchTiltakspakke2TreatmentGroup", () => {
     );
   });
 
-  it("does not call Flaggskipet when the feature is disabled", async () => {
+  it("does not call Flaggskipet or report a group when the feature is disabled", async () => {
     mocks.enabled = false;
 
-    await expect(fetchTiltakspakke2TreatmentGroupForPerson(req)).resolves.toBe(
-      false,
-    );
+    await expect(
+      fetchTiltakspakke2TreatmentGroupForPerson(req),
+    ).resolves.toBeUndefined();
 
     expect(mocks.post).not.toHaveBeenCalled();
   });
@@ -109,13 +109,13 @@ describe("fetchTiltakspakke2TreatmentGroup", () => {
     ["the TokenX audience", { clientId: "" }],
     ["a safe HTTP host", { host: "file:///tmp/flaggskipet" }],
   ])(
-    "returns false without a request when %s is not configured",
+    "reports an unknown group without a request when %s is not configured",
     async (_name, config) => {
       Object.assign(mocks, config);
 
       await expect(
         fetchTiltakspakke2TreatmentGroupForPerson(req),
-      ).resolves.toBe(false);
+      ).resolves.toBe("ukjent");
 
       expect(mocks.post).not.toHaveBeenCalled();
     },
@@ -124,7 +124,7 @@ describe("fetchTiltakspakke2TreatmentGroup", () => {
   it("does not send an invalid employer organization number", async () => {
     await expect(
       fetchTiltakspakke2TreatmentGroupForEmployer(req, "invalid"),
-    ).resolves.toBe(false);
+    ).resolves.toBe("ukjent");
 
     expect(mocks.post).not.toHaveBeenCalled();
   });
@@ -136,14 +136,14 @@ describe("fetchTiltakspakke2TreatmentGroup", () => {
 
     await expect(
       fetchTiltakspakke2TreatmentGroupForEmployer(req, orgnummer),
-    ).resolves.toBe(false);
+    ).resolves.toBe("ukjent");
   });
 
   it("fails closed when Flaggskipet returns a diagnosed upstream error", async () => {
     mocks.post.mockRejectedValue(new LoggedUpstreamError(503));
 
     await expect(fetchTiltakspakke2TreatmentGroupForPerson(req)).resolves.toBe(
-      false,
+      "ukjent",
     );
   });
 
@@ -151,7 +151,7 @@ describe("fetchTiltakspakke2TreatmentGroup", () => {
     mocks.post.mockRejectedValue(new DOMException("Timed out", "TimeoutError"));
 
     await expect(fetchTiltakspakke2TreatmentGroupForPerson(req)).resolves.toBe(
-      false,
+      "ukjent",
     );
   });
 
@@ -161,13 +161,42 @@ describe("fetchTiltakspakke2TreatmentGroup", () => {
     );
     await expect(
       fetchTiltakspakke2TreatmentGroupForEmployer(req, orgnummer),
-    ).resolves.toBe(false);
+    ).resolves.toBe("ukjent");
 
     mocks.post.mockResolvedValue(
       assessment("DIALOGMOTE_TILTAKSPAKKE_2", "123456780", "TILTAKSGRUPPE"),
     );
     await expect(
       fetchTiltakspakke2TreatmentGroupForEmployer(req, orgnummer),
-    ).resolves.toBe(false);
+    ).resolves.toBe("ukjent");
+  });
+
+  it.each([
+    ["KONTROLLGRUPPE", "kontroll"],
+    ["UTENFOR_SCOPE", "utenfor_scope"],
+  ])("reports %s as the %s group", async (deltakelse, gruppe) => {
+    mocks.post.mockResolvedValue(
+      assessment("DIALOGMOTE_TILTAKSPAKKE_2", orgnummer, deltakelse),
+    );
+
+    await expect(
+      fetchTiltakspakke2TreatmentGroupForEmployer(req, orgnummer),
+    ).resolves.toBe(gruppe);
+  });
+
+  it("reports the treatment group when a person has employers in several groups", async () => {
+    mocks.post.mockResolvedValue([
+      {
+        tiltakspakkeId: "DIALOGMOTE_TILTAKSPAKKE_2",
+        virksomheter: [
+          { orgnummer: "123456780", deltakelse: "KONTROLLGRUPPE" },
+          { orgnummer, deltakelse: "TILTAKSGRUPPE" },
+        ],
+      },
+    ]);
+
+    await expect(fetchTiltakspakke2TreatmentGroupForPerson(req)).resolves.toBe(
+      "tiltak",
+    );
   });
 });

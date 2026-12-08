@@ -48,7 +48,7 @@ describe("arbeidsgiver dialogmote API", () => {
     });
     mocks.fetchTiltakspakke2TreatmentGroupForEmployer
       .mockReset()
-      .mockResolvedValue(true);
+      .mockResolvedValue("tiltak");
     mocks.logMissingMoteinnkallingAG.mockReset().mockResolvedValue(undefined);
     mocks.mapDialogmoteDataAG.mockReset().mockReturnValue({});
   });
@@ -69,6 +69,6 @@ describe("arbeidsgiver dialogmote API", () => {
     expect(
       mocks.fetchTiltakspakke2TreatmentGroupForEmployer,
     ).toHaveBeenCalledWith(req, "123456789");
-    expect(res.json).toHaveBeenCalledWith({ isTiltaksgruppe: true });
+    expect(res.json).toHaveBeenCalledWith({ tiltakspakke2Gruppe: "tiltak" });
   });
 });

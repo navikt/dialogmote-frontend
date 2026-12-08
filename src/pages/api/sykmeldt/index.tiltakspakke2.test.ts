@@ -82,7 +82,7 @@ describe("sykmeldt Tiltakspakke 2 API", () => {
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.json).toHaveBeenCalledWith({
         referater: [],
-        isTiltaksgruppe: false,
+        tiltakspakke2Gruppe: "ukjent",
       });
 
       if (!resolveExchange) {

@@ -9,6 +9,8 @@ export const SYKMELDT_DIALOGMOTE_MED_NAV_INFO_URL =
   "https://www.nav.no/dialogmote#Dialogmote-2-og-3";
 export const ARBEIDSGIVER_VIRKEMIDLER_OG_TILTAK_INFO_URL =
   "https://www.nav.no/arbeidsgiver/oppfolging-sykmeldte#virkemidler";
+export const ARBEIDSGIVER_HJELPEMIDDELSENTRAL_URL =
+  "https://www.nav.no/arbeidsgiver/hjelpemiddelsentral";
 export const VIDEOMOTE_INFO_URL =
   "https://www.nav.no/brukerstotte#videomote-med-nav";
 export const IDEBANKEN_SAMTALER_VED_SYKEFRAVAER_URL =

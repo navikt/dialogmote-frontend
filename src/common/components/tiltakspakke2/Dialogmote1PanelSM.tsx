@@ -1,107 +1,100 @@
 import { ExternalLinkIcon } from "@navikt/aksel-icons";
-import {
-  Accordion,
-  BodyLong,
-  Heading,
-  InfoCard,
-  Link,
-  List,
-} from "@navikt/ds-react";
-import type { ReactNode } from "react";
+import { Accordion, BodyLong, Box, Link, List } from "@navikt/ds-react";
 import DialogmotePanel from "@/common/components/panel/DialogmotePanel";
 import { IDEBANKEN_SAMTALER_VED_SYKEFRAVAER_URL } from "@/common/constants/staticUrls";
+import { tiltakspakke2InnholdTracker } from "@/observability/tiltakspakke2Telemetry";
+
+const track = tiltakspakke2InnholdTracker("oversikt_sykmeldt");
 
 const Dialogmote1PanelSM = () => (
-  <DialogmotePanel title="Dialogmøte 1 med lederen din">
+  <DialogmotePanel title="Dialogmøte 1">
     <BodyLong>
-      Dialogmøte 1 er et møte mellom deg og lederen din. Dere går gjennom
-      oppfølgingsplanen sammen og ser på hva som har fungert, hva som ikke har
-      fungert, og hva dere vil prøve nå. Du forteller hva du kan gjøre på jobb,
-      og dere blir enige om neste steg.
+      Er du 100 % sykmeldt, skal lederen din som hovedregel invitere til
+      dialogmøte 1 innen sju uker. Du kan også selv ta initiativ. Er du delvis i
+      arbeid, kan dere holde møtet om en eller begge ønsker det.
+    </BodyLong>
+    <BodyLong>
+      Hensikten er at dere går gjennom oppfølgingsplanen og oppdaterer den. Når
+      du får innkalling, har du plikt til å delta. Det skal sikre at
+      oppfølgingen stemmer med dine behov og hva du mener kan hjelpe deg
+      tilbake. Det handler om hva du klarer å gjøre på jobb.
     </BodyLong>
 
-    <InfoCard data-color="info">
-      <InfoCard.Content>
-        Du trenger ikke fortelle om diagnosen. Det er hva du kan gjøre på jobb,
-        som er tema i møtet.
-      </InfoCard.Content>
-    </InfoCard>
-
-    <div>
-      <Heading size="small" level="3">
-        Når skal dere ha møtet?
-      </Heading>
-      <BodyLong>
-        Er du helt sykmeldt, skal lederen din kalle deg inn til dialogmøte 1
-        innen 7 uker. Er du delvis i arbeid, holder dere møtet hvis du, lederen
-        din eller den som sykmelder deg ønsker det. Når lederen din kaller inn,
-        skal du delta.
+    <Box
+      background="accent-soft"
+      borderColor="accent"
+      borderWidth="0 0 0 4"
+      borderRadius="4"
+      paddingInline="space-16"
+      paddingBlock="space-12"
+    >
+      <BodyLong weight="semibold">
+        Du trenger ikke fortelle hva diagnosen er eller hvilken behandling du
+        får.
       </BodyLong>
-    </div>
+    </Box>
 
     <Accordion>
-      <Accordion.Item>
-        <Accordion.Header>Hvem kan være med?</Accordion.Header>
+      <Accordion.Item onOpenChange={track.onOpenChange("unntak")}>
+        <Accordion.Header>
+          Det finnes noen unntak fra å gjennomføre møtet
+        </Accordion.Header>
+        <Accordion.Content>
+          <List>
+            <List.Item>
+              Det er åpenbart at du snart er tilbake i full jobb, uten behov for
+              tilrettelegging.
+            </List.Item>
+            <List.Item>
+              Sykdommen din gjør at møtet ikke kan gjennomføres akkurat nå.
+            </List.Item>
+            <List.Item>
+              Alvorlig sykdom som gjør at det ikke er aktuelt å komme tilbake i
+              arbeid.
+            </List.Item>
+          </List>
+        </Accordion.Content>
+      </Accordion.Item>
+
+      <Accordion.Item onOpenChange={track.onOpenChange("hvem_med")}>
+        <Accordion.Header>Hvem andre kan være med i møtet?</Accordion.Header>
         <Accordion.Content>
           <List>
             <List.Item>Du kan ha med tillitsvalgt eller verneombud.</List.Item>
             <List.Item>
-              Du kan be om at den som sykmelder deg blir med. Da skal lederen
-              din kalle hen inn.
+              Du kan be om at den som sykmeldte deg blir med. Lederen din sender
+              innkalling.
             </List.Item>
             <List.Item>
-              Nav er ikke med, men du eller lederen din kan be om at Nav eller
-              bedriftshelsetjenesten blir med.
+              Bedriftshelsetjenesten kan også inviteres dersom det er aktuelt.
             </List.Item>
             <List.Item>
-              Du og lederen din finner ut om møtet skal være fysisk, digitalt
-              eller på telefon.
+              Nav er i utgangspunktet ikke med i dette møtet, men dere kan be om
+              det.
             </List.Item>
           </List>
         </Accordion.Content>
       </Accordion.Item>
 
-      <Accordion.Item>
-        <Accordion.Header>Hva du skal bidra med</Accordion.Header>
+      <Accordion.Item onOpenChange={track.onOpenChange("bidrag")}>
+        <Accordion.Header>Hva forventes det at du bidrar med?</Accordion.Header>
         <Accordion.Content>
           <List>
             <List.Item>
-              Du forteller hva du kan og ikke kan gjøre på jobb nå.
+              Hva du kan klare på jobb, nå eller etterhvert.
             </List.Item>
             <List.Item>
-              Du er med på å lage og oppdatere oppfølgingsplanen.
+              Hva som skal til for at du kan komme tilbake på jobb, delvis eller
+              helt.
             </List.Item>
-            <List.Item>
-              Lederen din får den samme forklaringen av dialogmøte 1 hos Nav.
-            </List.Item>
+            <List.Item>Hvordan dere skal holde kontakten fremover.</List.Item>
+            <List.Item>Prøve ut tiltakene dere blir enige om.</List.Item>
           </List>
-        </Accordion.Content>
-      </Accordion.Item>
-
-      <Accordion.Item>
-        <Accordion.Header>Slik kan du forberede deg</Accordion.Header>
-        <Accordion.Content>
-          <HeadingBlock title="Dette kan lederen din spørre om">
-            <List>
-              <List.Item>
-                Hva du kan klare på jobb nå, alene eller etter hvert
-              </List.Item>
-              <List.Item>
-                Hva som skal til for at du kan komme tilbake eller jobbe mer
-              </List.Item>
-              <List.Item>Hvordan dere skal holde kontakten fremover</List.Item>
-            </List>
-          </HeadingBlock>
-          <HeadingBlock title="Dette trenger du ikke svare på">
-            <List>
-              <List.Item>Hvilken diagnose du har</List.Item>
-              <List.Item>Hvilken behandling du får</List.Item>
-            </List>
-          </HeadingBlock>
-          <BodyLong>
-            Du bestemmer selv hva du vil fortelle om helsa di.
-          </BodyLong>
-          <Link href={IDEBANKEN_SAMTALER_VED_SYKEFRAVAER_URL} target="_blank">
+          <Link
+            href={IDEBANKEN_SAMTALER_VED_SYKEFRAVAER_URL}
+            target="_blank"
+            onClick={track.onLinkClick("idebanken")}
+          >
             Se spørsmål som kan hjelpe deg å forberede deg til møtet
             <ExternalLinkIcon title="åpner i ny fane" />
           </Link>
@@ -109,21 +102,6 @@ const Dialogmote1PanelSM = () => (
       </Accordion.Item>
     </Accordion>
   </DialogmotePanel>
-);
-
-const HeadingBlock = ({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) => (
-  <div>
-    <Heading size="xsmall" level="4">
-      {title}
-    </Heading>
-    {children}
-  </div>
 );
 
 export default Dialogmote1PanelSM;

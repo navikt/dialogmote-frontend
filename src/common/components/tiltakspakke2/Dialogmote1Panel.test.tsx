@@ -1,7 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "../../../test/testUtils";
 import Dialogmote1PanelAG from "./Dialogmote1PanelAG";
 import Dialogmote1PanelSM from "./Dialogmote1PanelSM";
+
+const apm = vi.hoisted(() => ({
+  isInitialized: vi.fn(() => true),
+  pushEvent: vi.fn(),
+}));
+
+vi.mock("@nais/apm", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@nais/apm")>()),
+  ...apm,
+}));
 
 describe("Dialogmøte 1 panels", () => {
   it("keeps the diagnosis information visible to the sick-listed person", () => {
@@ -9,11 +19,13 @@ describe("Dialogmøte 1 panels", () => {
 
     expect(
       screen.getByText(
-        "Du trenger ikke fortelle om diagnosen. Det er hva du kan gjøre på jobb, som er tema i møtet.",
+        "Du trenger ikke fortelle hva diagnosen er eller hvilken behandling du får.",
       ),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Slik kan du forberede deg" }),
+      screen.getByRole("button", {
+        name: "Hva forventes det at du bidrar med?",
+      }),
     ).toHaveAttribute("aria-expanded", "false");
   });
 
@@ -24,9 +36,29 @@ describe("Dialogmøte 1 panels", () => {
       screen.getByRole("button", { name: "Slik forbereder du deg" }),
     ).toHaveAttribute("aria-expanded", "false");
     expect(
-      screen.getByRole("heading", {
-        name: "Dialogmøte 1 med arbeidstakeren",
-      }),
+      screen.getByRole("heading", { name: "Dialogmøte 1" }),
     ).toBeInTheDocument();
+  });
+
+  it("measures which section the employer opens", async () => {
+    apm.pushEvent.mockClear();
+    const { user } = render(<Dialogmote1PanelAG />);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Det finnes noen unntak fra å gjennomføre møtet",
+      }),
+    );
+
+    expect(apm.pushEvent).toHaveBeenCalledOnce();
+    expect(apm.pushEvent).toHaveBeenCalledWith(
+      "aid_dialogmote",
+      expect.objectContaining({
+        hendelse: "aapnet",
+        flate: "oversikt_arbeidsgiver",
+        element: "unntak",
+      }),
+      "aid",
+    );
   });
 });

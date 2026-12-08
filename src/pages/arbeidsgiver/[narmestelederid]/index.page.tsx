@@ -1,4 +1,4 @@
-import { Skeleton } from "@navikt/ds-react";
+import { BodyLong, Skeleton } from "@navikt/ds-react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { NextPage } from "next";
 import { useDialogmoteDataAG } from "@/common/api/queries/arbeidsgiver/dialogmoteDataQueryAG";
@@ -12,14 +12,17 @@ import Dialogmote1PanelAG from "@/common/components/tiltakspakke2/Dialogmote1Pan
 import DialogmoteMedNavPanel, {
   getDialogmoteMedNavSkjemaType,
 } from "@/common/components/tiltakspakke2/DialogmoteMedNavPanel";
+import { isTiltakspakke2Preview } from "@/common/components/tiltakspakke2/isTiltakspakke2Preview";
+import { useTiltakspakke2Telemetry } from "@/common/components/tiltakspakke2/useTiltakspakke2Telemetry";
 import VideoPanel from "@/common/components/video/VideoPanel";
-import { isTiltakspakke2UiPreviewEnabled } from "@/common/publicEnv";
 import type { DialogmoteData } from "@/types/shared/dialogmote";
 
 const texts = {
   title: "Dialogmøter",
   infoOmDialogmoter:
     "I et dialogmøte går vi gjennom situasjonen og planlegger veien videre. De som deltar, er du, arbeidstakeren og en veileder fra Nav-kontoret, eventuelt også den som sykmelder arbeidstakeren.",
+  tiltakspakke2Intro:
+    "Det første møtet er du som arbeidsgiver ansvarlig for, men senere i forløpet er det Nav som kaller inn til møtene dersom det er behov.",
 };
 
 interface Props {
@@ -38,17 +41,18 @@ const Content = ({ dialogmoteData }: Props) => {
     );
   }
 
-  const isTiltakspakke2Preview =
-    isTiltakspakke2UiPreviewEnabled() &&
-    dialogmoteData.data?.isTiltaksgruppe === true;
+  const showTiltakspakke2 = isTiltakspakke2Preview(dialogmoteData.data);
   const skjemaType = getDialogmoteMedNavSkjemaType(
     dialogmoteData.data?.motebehov,
   );
 
   return (
     <>
-      {isTiltakspakke2Preview && (
+      {showTiltakspakke2 && (
         <>
+          <BodyLong size="large" className="mb-6">
+            {texts.tiltakspakke2Intro}
+          </BodyLong>
           <Dialogmote1PanelAG />
           <DialogmoteMedNavPanel
             audience="arbeidsgiver"
@@ -56,7 +60,7 @@ const Content = ({ dialogmoteData }: Props) => {
           />
         </>
       )}
-      {(!isTiltakspakke2Preview || !skjemaType) && (
+      {(!showTiltakspakke2 || !skjemaType) && (
         <MotebehovPanelAG motebehov={dialogmoteData.data?.motebehov} />
       )}
       <MoteinnkallingPanel
@@ -71,6 +75,7 @@ const Content = ({ dialogmoteData }: Props) => {
 
 const Home: NextPage = () => {
   const dialogmoteData = useDialogmoteDataAG();
+  useTiltakspakke2Telemetry("oversikt_arbeidsgiver", dialogmoteData.data);
 
   return (
     <ArbeidsgiverSide title={texts.title}>

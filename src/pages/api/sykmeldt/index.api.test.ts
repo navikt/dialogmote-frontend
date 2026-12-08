@@ -36,7 +36,7 @@ describe("sykmeldt dialogmote API", () => {
     });
     mocks.fetchTiltakspakke2TreatmentGroupForPerson
       .mockReset()
-      .mockResolvedValue(false);
+      .mockResolvedValue("kontroll");
     mocks.mapDialogmoteDataSM.mockReset().mockReturnValue({ referater: [] });
   });
 
@@ -51,7 +51,7 @@ describe("sykmeldt dialogmote API", () => {
     ).toHaveBeenCalledWith(req);
     expect(res.json).toHaveBeenCalledWith({
       referater: [],
-      isTiltaksgruppe: false,
+      tiltakspakke2Gruppe: "kontroll",
     });
   });
 });

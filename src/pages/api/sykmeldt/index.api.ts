@@ -8,7 +8,7 @@ const handler = async (
   req: NextApiRequest,
   res: NextApiResponse,
 ): Promise<void> => {
-  const [data, isTiltaksgruppe] = await Promise.all([
+  const [data, tiltakspakke2Gruppe] = await Promise.all([
     fetchConcurrentDataSM(req),
     fetchTiltakspakke2TreatmentGroupForPerson(req),
   ]);
@@ -17,7 +17,7 @@ const handler = async (
     const { motebehov, brevArray } = data;
     const combinedData = {
       ...mapDialogmoteDataSM(motebehov, brevArray),
-      isTiltaksgruppe,
+      tiltakspakke2Gruppe,
     };
     res.status(200).json(combinedData);
   } else {

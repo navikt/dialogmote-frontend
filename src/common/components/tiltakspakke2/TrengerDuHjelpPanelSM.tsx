@@ -1,4 +1,4 @@
-import { PersonIcon } from "@navikt/aksel-icons";
+import { PersonHeadsetIcon } from "@navikt/aksel-icons";
 import { BodyShort, InfoCard, LinkCard, List } from "@navikt/ds-react";
 import NextLink from "next/link";
 import { Events } from "@/common/analytics/events";
@@ -25,7 +25,7 @@ const TrengerDuHjelpPanelSM = () => {
         </List>
         <LinkCard>
           <LinkCard.Icon>
-            <CircledIcon icon={<PersonIcon fontSize="1.5rem" />} />
+            <CircledIcon icon={<PersonHeadsetIcon fontSize="1.5rem" />} />
           </LinkCard.Icon>
           <LinkCard.Title>
             <LinkCard.Anchor asChild>
