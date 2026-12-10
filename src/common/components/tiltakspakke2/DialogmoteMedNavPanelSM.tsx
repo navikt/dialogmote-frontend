@@ -1,0 +1,38 @@
+import { BodyLong, Heading } from "@navikt/ds-react";
+import { MotebehovSubmitButton } from "@/common/components/motebehov/MotebehovSubmitButton";
+import DialogmotePanel from "@/common/components/panel/DialogmotePanel";
+import type { MotebehovSkjemaType } from "@/types/shared/motebehov";
+
+interface Props {
+  skjemaType?: MotebehovSkjemaType;
+}
+
+const DialogmoteMedNavPanelSM = ({ skjemaType }: Props) => {
+  return (
+    <DialogmotePanel title="Dialogmøter med Nav">
+      <BodyLong>
+        Dialogmøte med Nav er et møte mellom deg, lederen din, en Nav-veileder
+        og eventuelt sykmelder for å finne ut hva som skal til for at du kommer
+        tilbake i arbeid.
+      </BodyLong>
+      <Heading size="small" level="3">
+        Når er det dialogmøte med Nav?
+      </Heading>
+      <BodyLong>
+        Nav kaller inn til et dialogmøte før du har vært sykmeldt i 26 uker, med
+        mindre det er åpenbart unødvendig. Det er også mulig å be om et møte med
+        Nav tidligere, dersom du (dere) ønsker det.
+      </BodyLong>
+      {skjemaType && (
+        <MotebehovSubmitButton
+          skjemaType={skjemaType}
+          description="Du må svare på noen få spørsmål som Nav vurderer før de tar kontakt."
+        >
+          Be om et dialogmøte med Nav (skjema)
+        </MotebehovSubmitButton>
+      )}
+    </DialogmotePanel>
+  );
+};
+
+export default DialogmoteMedNavPanelSM;

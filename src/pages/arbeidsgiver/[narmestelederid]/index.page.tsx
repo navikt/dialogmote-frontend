@@ -9,9 +9,8 @@ import PersonvernInfo from "@/common/components/personvern/PersonvernInfo";
 import InfoTilArbeidsgiver from "@/common/components/referat/InfoTilArbeidsgiver";
 import ReferaterPanel from "@/common/components/referat/ReferaterPanel";
 import Dialogmote1PanelAG from "@/common/components/tiltakspakke2/Dialogmote1PanelAG";
-import DialogmoteMedNavPanel, {
-  getDialogmoteMedNavSkjemaType,
-} from "@/common/components/tiltakspakke2/DialogmoteMedNavPanel";
+import DialogmoteMedNavPanelAG from "@/common/components/tiltakspakke2/DialogmoteMedNavPanelAG";
+import { getDialogmoteMedNavSkjemaType } from "@/common/components/tiltakspakke2/getDialogmoteMedNavSkjemaType";
 import { isInTiltaksgruppe } from "@/common/components/tiltakspakke2/isInTiltaksgruppe";
 import { useTiltakspakke2Telemetry } from "@/common/components/tiltakspakke2/useTiltakspakke2Telemetry";
 import VideoPanel from "@/common/components/video/VideoPanel";
@@ -54,10 +53,7 @@ const Content = ({ dialogmoteData }: Props) => {
             {texts.tiltakspakke2Intro}
           </BodyLong>
           <Dialogmote1PanelAG />
-          <DialogmoteMedNavPanel
-            audience="arbeidsgiver"
-            skjemaType={skjemaType}
-          />
+          <DialogmoteMedNavPanelAG skjemaType={skjemaType} />
         </>
       )}
       {(!showTiltakspakke2 || !skjemaType) && (

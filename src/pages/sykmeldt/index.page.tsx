@@ -8,9 +8,8 @@ import MoteinnkallingPanel from "@/common/components/moteinnkalling/Moteinnkalli
 import { SykmeldtSide } from "@/common/components/page/SykmeldtSide";
 import ReferaterPanel from "@/common/components/referat/ReferaterPanel";
 import Dialogmote1PanelSM from "@/common/components/tiltakspakke2/Dialogmote1PanelSM";
-import DialogmoteMedNavPanel, {
-  getDialogmoteMedNavSkjemaType,
-} from "@/common/components/tiltakspakke2/DialogmoteMedNavPanel";
+import DialogmoteMedNavPanelSM from "@/common/components/tiltakspakke2/DialogmoteMedNavPanelSM";
+import { getDialogmoteMedNavSkjemaType } from "@/common/components/tiltakspakke2/getDialogmoteMedNavSkjemaType";
 import { isInTiltaksgruppe } from "@/common/components/tiltakspakke2/isInTiltaksgruppe";
 import TrengerDuHjelpPanelSM from "@/common/components/tiltakspakke2/TrengerDuHjelpPanelSM";
 import { useTiltakspakke2Telemetry } from "@/common/components/tiltakspakke2/useTiltakspakke2Telemetry";
@@ -58,7 +57,7 @@ const Content = ({ dialogmoteData }: Props) => {
             {texts.tiltakspakke2Intro}
           </BodyLong>
           <Dialogmote1PanelSM />
-          <DialogmoteMedNavPanel audience="sykmeldt" skjemaType={skjemaType} />
+          <DialogmoteMedNavPanelSM skjemaType={skjemaType} />
           <TrengerDuHjelpPanelSM />
         </>
       )}
