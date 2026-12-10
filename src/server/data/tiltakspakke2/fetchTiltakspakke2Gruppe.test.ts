@@ -7,7 +7,6 @@ import {
 } from "./fetchTiltakspakke2Gruppe";
 
 const mocks = vi.hoisted(() => ({
-  enabled: true,
   isMockBackend: false,
   post: vi.fn(),
 }));
@@ -17,12 +16,7 @@ vi.mock("@/server/tokenXFetch/tokenXFetchPost", () => ({
 }));
 
 vi.mock("@/server/utils/serverEnv", () => ({
-  default: {
-    FLAGGSKIPET_HOST: "http://flaggskipet",
-    get TILTAKSPAKKE_2_ENABLED() {
-      return mocks.enabled ? "true" : "false";
-    },
-  },
+  default: { FLAGGSKIPET_HOST: "http://flaggskipet" },
   get isMockBackend() {
     return mocks.isMockBackend;
   },
@@ -39,10 +33,9 @@ const vurdering = (
 
 describe("fetchTiltakspakke2Gruppe", () => {
   beforeEach(() => {
-    mocks.enabled = true;
     mocks.isMockBackend = false;
     mocks.post.mockReset();
-    vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_UI_PREVIEW_ENABLED", "true");
+    vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_ENABLED", "true");
   });
 
   afterEach(() => {
@@ -115,7 +108,7 @@ describe("fetchTiltakspakke2Gruppe", () => {
   });
 
   it("calls Flaggskipet without waiting for the answer while the new content is off", async () => {
-    vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_UI_PREVIEW_ENABLED", "false");
+    vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_ENABLED", "false");
     mocks.post.mockReturnValue(new Promise(() => {}));
 
     await expect(
@@ -124,13 +117,26 @@ describe("fetchTiltakspakke2Gruppe", () => {
     expect(mocks.post).toHaveBeenCalledOnce();
   }, 1000);
 
-  it.each([false, true])(
-    "does not call Flaggskipet or report a group when the feature is off (mock backend: %s)",
-    async (isMockBackend) => {
-      mocks.enabled = false;
-      mocks.isMockBackend = isMockBackend;
+  it.each([
+    ["Tiltakspakke 2 is chosen", "true", "tiltakspakke-2", "tiltak"],
+    ["Standard is chosen", "true", "standard", undefined],
+    ["nothing is chosen", "true", undefined, undefined],
+    [
+      "Tiltakspakke 2 is chosen but the feature is off",
+      "false",
+      "tiltakspakke-2",
+      undefined,
+    ],
+  ])(
+    "uses the demo choice instead of Flaggskipet when %s",
+    async (_name, enabled, variant, expected) => {
+      mocks.isMockBackend = true;
+      vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_ENABLED", enabled);
+      const demoReq = {
+        cookies: variant ? { "demo-tiltakspakke-variant": variant } : {},
+      } as unknown as NextApiRequest;
 
-      await expect(fetchTiltakspakke2GruppeSM(req)).resolves.toBeUndefined();
+      await expect(fetchTiltakspakke2GruppeSM(demoReq)).resolves.toBe(expected);
       expect(mocks.post).not.toHaveBeenCalled();
     },
   );

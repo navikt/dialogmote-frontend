@@ -5,10 +5,10 @@ import { useSvarPaMotebehovAG } from "@/common/api/queries/arbeidsgiver/motebeho
 import MeldBehovForm from "@/common/components/motebehov/MeldBehovForm";
 import { ArbeidsgiverMeldBehovGuidePanel } from "@/common/components/motebehov/SvarOgMeldBehovGuidePanels";
 import ArbeidsgiverSide from "@/common/components/page/ArbeidsgiverSide";
-import { isTiltakspakke2Preview } from "@/common/components/tiltakspakke2/isTiltakspakke2Preview";
+import { isInTiltaksgruppe } from "@/common/components/tiltakspakke2/isInTiltaksgruppe";
 import MeldBehovIntroAG from "@/common/components/tiltakspakke2/MeldBehovIntroAG";
 import { useTiltakspakke2Telemetry } from "@/common/components/tiltakspakke2/useTiltakspakke2Telemetry";
-import { isTiltakspakke2UiPreviewEnabled } from "@/common/publicEnv";
+import { isTiltakspakke2Enabled } from "@/common/publicEnv";
 import type { MotebehovSvarRequest } from "@/types/shared/motebehov";
 import {
   arbeidsgiverLesMerLenkerSentence,
@@ -43,7 +43,7 @@ const MeldBehov = (): ReactElement => {
     mutate(motebehovSvar);
   };
 
-  if (isTiltakspakke2UiPreviewEnabled() && dialogmoteData.isLoading) {
+  if (isTiltakspakke2Enabled() && dialogmoteData.isLoading) {
     return (
       <ArbeidsgiverSide title={texts.title}>
         <Skeleton variant="rectangle" width="100%" height="24rem" />
@@ -51,7 +51,7 @@ const MeldBehov = (): ReactElement => {
     );
   }
 
-  const showTiltakspakke2 = isTiltakspakke2Preview(dialogmoteData.data);
+  const showTiltakspakke2 = isInTiltaksgruppe(dialogmoteData.data);
   const begrunnelseLabels = showTiltakspakke2
     ? texts.tiltakspakke2FormLabels
     : texts.formLabels;

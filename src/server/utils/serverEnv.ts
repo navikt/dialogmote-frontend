@@ -20,7 +20,6 @@ export interface IServerEnvironmentVariables {
   SYFOMOTEBEHOV_CLIENT_ID: string;
   DINESYKMELDTE_BACKEND_CLIEND_ID: string;
   FLAGGSKIPET_CLIENT_ID: string;
-  TILTAKSPAKKE_2_ENABLED: string;
   ISDIALOGMOTE_CLIENT_ID: string;
 }
 

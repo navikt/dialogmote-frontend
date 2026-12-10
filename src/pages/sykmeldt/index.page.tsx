@@ -11,7 +11,7 @@ import Dialogmote1PanelSM from "@/common/components/tiltakspakke2/Dialogmote1Pan
 import DialogmoteMedNavPanel, {
   getDialogmoteMedNavSkjemaType,
 } from "@/common/components/tiltakspakke2/DialogmoteMedNavPanel";
-import { isTiltakspakke2Preview } from "@/common/components/tiltakspakke2/isTiltakspakke2Preview";
+import { isInTiltaksgruppe } from "@/common/components/tiltakspakke2/isInTiltaksgruppe";
 import TrengerDuHjelpPanelSM from "@/common/components/tiltakspakke2/TrengerDuHjelpPanelSM";
 import { useTiltakspakke2Telemetry } from "@/common/components/tiltakspakke2/useTiltakspakke2Telemetry";
 import UxSignalsPanel from "@/common/components/ux-signals-panel/ux-signals-panel";
@@ -45,7 +45,7 @@ const Content = ({ dialogmoteData }: Props) => {
     );
   }
 
-  const showTiltakspakke2 = isTiltakspakke2Preview(dialogmoteData.data);
+  const showTiltakspakke2 = isInTiltaksgruppe(dialogmoteData.data);
   const skjemaType = getDialogmoteMedNavSkjemaType(
     dialogmoteData.data?.motebehov,
   );
@@ -84,7 +84,7 @@ const Home: NextPage = () => {
       {/* For booking interviews July 2025 */}
       <UxSignalsPanel />
 
-      {!isTiltakspakke2Preview(dialogmoteData.data) && (
+      {!isInTiltaksgruppe(dialogmoteData.data) && (
         <VeilederGuidePanel>
           <InfoOmDialogmote>
             <BodyLong spacing>

@@ -21,5 +21,5 @@ export const isDemoOrLocal =
 
 export const isLocal = process.env.NEXT_PUBLIC_IS_DEVELOPMENT === "true";
 
-export const isTiltakspakke2UiPreviewEnabled = (): boolean =>
-  process.env.NEXT_PUBLIC_TILTAKSPAKKE_2_UI_PREVIEW_ENABLED === "true";
+export const isTiltakspakke2Enabled = (): boolean =>
+  process.env.NEXT_PUBLIC_TILTAKSPAKKE_2_ENABLED === "true";

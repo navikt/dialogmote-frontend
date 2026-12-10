@@ -1,7 +1,7 @@
 import { waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import mockRouter from "next-router-mock";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDialogmoteSM } from "@/mocks/data/factories/dialogmote";
 import { testServer } from "@/mocks/testServer";
 import Home from "@/pages/sykmeldt/index.page";
@@ -20,14 +20,9 @@ vi.mock("@nais/apm", async (importOriginal) => ({
 
 const veilederInfoLink = { name: "lese mer om dialogmøter her." };
 
-describe("landing page sykmeldt with tiltakspakke 2 preview", () => {
+describe("landing page sykmeldt with tiltakspakke 2", () => {
   beforeEach(() => {
     mockRouter.setCurrentUrl("/sykmeldt");
-    vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_UI_PREVIEW_ENABLED", "true");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   const mockDialogmoteData = (tiltakspakke2Gruppe: Tiltakspakke2Gruppe) =>

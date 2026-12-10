@@ -162,7 +162,7 @@ describe("meld page arbeidsgiver", () => {
       "Hvorfor ønsker du et dialogmøte med Nav? (Må fylles ut)";
 
     const mockDialogmoteData = (tiltakspakke2Gruppe: Tiltakspakke2Gruppe) => {
-      vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_UI_PREVIEW_ENABLED", "true");
+      vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_ENABLED", "true");
       testServer.use(
         http.get("*/api/arbeidsgiver/*", () =>
           HttpResponse.json(createDialogmoteAG({ tiltakspakke2Gruppe })),

@@ -4,7 +4,7 @@ import {
   trackTiltakspakke2,
 } from "@/observability/tiltakspakke2Telemetry";
 import type { DialogmoteData } from "@/types/shared/dialogmote";
-import { isTiltakspakke2Preview } from "./isTiltakspakke2Preview";
+import { isInTiltaksgruppe } from "./isInTiltaksgruppe";
 
 /**
  * Reports one view per page mount once the group is known. The group is absent
@@ -15,7 +15,7 @@ export const useTiltakspakke2Telemetry = (
   data?: DialogmoteData,
 ) => {
   const gruppe = data?.tiltakspakke2Gruppe;
-  const variant = isTiltakspakke2Preview(data) ? "tiltak" : "standard";
+  const variant = isInTiltaksgruppe(data) ? "tiltak" : "standard";
   const viewReported = useRef(false);
 
   useEffect(() => {

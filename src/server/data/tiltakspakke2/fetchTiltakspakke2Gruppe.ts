@@ -1,6 +1,7 @@
 import type { NextApiRequest } from "next";
 import { z } from "zod";
-import { isTiltakspakke2UiPreviewEnabled } from "@/common/publicEnv";
+import { DEMO_TILTAKSPAKKE_VARIANT_COOKIE } from "@/common/demoTiltakspakkeVariant";
+import { isTiltakspakke2Enabled } from "@/common/publicEnv";
 import { TokenXTargetApi } from "@/server/auth/tokenXExchange";
 import { LoggedUpstreamError } from "@/server/observability/LoggedUpstreamError";
 import {
@@ -92,26 +93,26 @@ const lookUpGruppe = async (
   }
 };
 
+const demoGruppe = (req: NextApiRequest): Tiltakspakke2Gruppe | undefined =>
+  req.cookies[DEMO_TILTAKSPAKKE_VARIANT_COOKIE] === "tiltakspakke-2"
+    ? "tiltak"
+    : undefined;
+
 /**
- * Returns undefined when the lookup is off, so no group is shown or measured.
- * Until the new content is turned on, Flaggskipet is called without waiting
- * for the answer. This is how prod runs before launch.
+ * Returns the group only while Tiltakspakke 2 is on. Before launch, Flaggskipet
+ * is still called, but the page neither waits for nor uses the answer.
+ * Demo and local use the variant chosen in the demo banner instead.
  */
 const fetchTiltakspakke2Gruppe = async (
   req: NextApiRequest,
   path: string,
   orgnummer?: string,
 ): Promise<Tiltakspakke2Gruppe | undefined> => {
-  if (serverEnv.TILTAKSPAKKE_2_ENABLED !== "true") return undefined;
-  if (isMockBackend) {
-    return isTiltakspakke2UiPreviewEnabled() ? "tiltak" : undefined;
-  }
-
-  if (!isTiltakspakke2UiPreviewEnabled()) {
-    void lookUpGruppe(req, path, orgnummer);
+  if (!isTiltakspakke2Enabled()) {
+    if (!isMockBackend) void lookUpGruppe(req, path, orgnummer);
     return undefined;
   }
-  return lookUpGruppe(req, path, orgnummer);
+  return isMockBackend ? demoGruppe(req) : lookUpGruppe(req, path, orgnummer);
 };
 
 export const fetchTiltakspakke2GruppeAG = (

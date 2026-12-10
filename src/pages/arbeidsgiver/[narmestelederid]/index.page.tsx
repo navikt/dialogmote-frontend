@@ -12,7 +12,7 @@ import Dialogmote1PanelAG from "@/common/components/tiltakspakke2/Dialogmote1Pan
 import DialogmoteMedNavPanel, {
   getDialogmoteMedNavSkjemaType,
 } from "@/common/components/tiltakspakke2/DialogmoteMedNavPanel";
-import { isTiltakspakke2Preview } from "@/common/components/tiltakspakke2/isTiltakspakke2Preview";
+import { isInTiltaksgruppe } from "@/common/components/tiltakspakke2/isInTiltaksgruppe";
 import { useTiltakspakke2Telemetry } from "@/common/components/tiltakspakke2/useTiltakspakke2Telemetry";
 import VideoPanel from "@/common/components/video/VideoPanel";
 import type { DialogmoteData } from "@/types/shared/dialogmote";
@@ -41,7 +41,7 @@ const Content = ({ dialogmoteData }: Props) => {
     );
   }
 
-  const showTiltakspakke2 = isTiltakspakke2Preview(dialogmoteData.data);
+  const showTiltakspakke2 = isInTiltaksgruppe(dialogmoteData.data);
   const skjemaType = getDialogmoteMedNavSkjemaType(
     dialogmoteData.data?.motebehov,
   );

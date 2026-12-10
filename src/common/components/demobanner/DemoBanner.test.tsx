@@ -49,6 +49,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.removeItem(TEST_SESSION_ID);
+  // biome-ignore lint/suspicious/noDocumentCookie: removes the demo choice between tests
+  document.cookie = "demo-tiltakspakke-variant=; path=/; max-age=0";
 });
 
 describe("DemoBanner", () => {
@@ -87,7 +89,31 @@ describe("DemoBanner", () => {
       "Endret Dialogmøte (ENDRET)",
       "Avlyst Dialogmøte",
     ]);
-    expect(screen.getAllByRole("option")).toHaveLength(8);
+    expect(within(select).getAllByRole("option")).toHaveLength(8);
+  });
+
+  it("starts with the prod content and lets the demo show Tiltakspakke 2", async () => {
+    const { user, unmount } = render(<DemoBanner />);
+    const variant = screen.getByRole("combobox", { name: "Variant" });
+    expect(variant).toHaveValue("standard");
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Scenario" })).toBeEnabled(),
+    );
+    const callsBefore = fetch.mock.calls.length;
+
+    await user.selectOptions(variant, "Tiltakspakke 2");
+
+    expect(document.cookie).toContain(
+      "demo-tiltakspakke-variant=tiltakspakke-2",
+    );
+    await waitFor(() =>
+      expect(fetch.mock.calls.length).toBeGreaterThan(callsBefore),
+    );
+    unmount();
+    render(<DemoBanner />);
+    expect(screen.getByRole("combobox", { name: "Variant" })).toHaveValue(
+      "tiltakspakke-2",
+    );
   });
 
   it.each(["MOTEBEHOV_MELDT", "MOTEBEHOV_SVART_JA"])(
@@ -233,11 +259,13 @@ describe("DemoBanner", () => {
     );
   });
 
-  it("has a keyboard-focusable labelled select and no axe violations", async () => {
+  it("has keyboard-focusable labelled selects and no axe violations", async () => {
     const { container, user } = render(<DemoBanner />);
     const select = screen.getByRole("combobox", { name: "Scenario" });
     await waitFor(() => expect(select).toBeEnabled());
 
+    await user.tab();
+    expect(screen.getByRole("combobox", { name: "Variant" })).toHaveFocus();
     await user.tab();
 
     expect(select).toHaveFocus();
