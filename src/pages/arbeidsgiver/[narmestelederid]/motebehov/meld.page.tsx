@@ -5,6 +5,7 @@ import { useSvarPaMotebehovAG } from "@/common/api/queries/arbeidsgiver/motebeho
 import MeldBehovForm from "@/common/components/motebehov/MeldBehovForm";
 import { ArbeidsgiverMeldBehovGuidePanel } from "@/common/components/motebehov/SvarOgMeldBehovGuidePanels";
 import ArbeidsgiverSide from "@/common/components/page/ArbeidsgiverSide";
+import { isTiltakspakke2Preview } from "@/common/components/tiltakspakke2/isTiltakspakke2Preview";
 import MeldBehovIntroAG from "@/common/components/tiltakspakke2/MeldBehovIntroAG";
 import { useTiltakspakke2Telemetry } from "@/common/components/tiltakspakke2/useTiltakspakke2Telemetry";
 import { isTiltakspakke2UiPreviewEnabled } from "@/common/publicEnv";
@@ -32,9 +33,9 @@ const texts = {
 
 const MeldBehov = (): ReactElement => {
   const dialogmoteData = useDialogmoteDataAG();
-  const { settled, variant, trackSendt } = useTiltakspakke2Telemetry(
+  const { trackSendt } = useTiltakspakke2Telemetry(
     "meld_behov_arbeidsgiver",
-    dialogmoteData,
+    dialogmoteData.data,
   );
   const { mutate, isPending } = useSvarPaMotebehovAG({ onSaved: trackSendt });
 
@@ -42,7 +43,7 @@ const MeldBehov = (): ReactElement => {
     mutate(motebehovSvar);
   };
 
-  if (isTiltakspakke2UiPreviewEnabled() && !settled) {
+  if (isTiltakspakke2UiPreviewEnabled() && dialogmoteData.isLoading) {
     return (
       <ArbeidsgiverSide title={texts.title}>
         <Skeleton variant="rectangle" width="100%" height="24rem" />
@@ -50,7 +51,7 @@ const MeldBehov = (): ReactElement => {
     );
   }
 
-  const showTiltakspakke2 = variant === "tiltak";
+  const showTiltakspakke2 = isTiltakspakke2Preview(dialogmoteData.data);
   const begrunnelseLabels = showTiltakspakke2
     ? texts.tiltakspakke2FormLabels
     : texts.formLabels;

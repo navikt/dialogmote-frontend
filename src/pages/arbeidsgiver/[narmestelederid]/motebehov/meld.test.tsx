@@ -1,21 +1,8 @@
-import {
-  onlineManager,
-  QueryClient,
-  QueryClientProvider,
-} from "@tanstack/react-query";
-import {
-  act,
-  render as renderWithoutDefaultCache,
-  waitFor,
-  within,
-} from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { act, waitFor, within } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import mockRouter from "next-router-mock";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
-import { DIALOGMOTEDATA_AG } from "@/common/api/queries/arbeidsgiver/dialogmoteDataQueryAG";
-import { NotificationProvider } from "@/context/NotificationContext";
 import { createDialogmoteAG } from "@/mocks/data/factories/dialogmote";
 import { meldMotebehovAGFixture } from "@/mocks/data/fixtures/form";
 import { testServer } from "@/mocks/testServer";
@@ -302,127 +289,6 @@ describe("meld page arbeidsgiver", () => {
         );
       } finally {
         push.mockRestore();
-      }
-    });
-
-    it("uses the group from the first settled request of the visit for the form and the measurements", async () => {
-      vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_UI_PREVIEW_ENABLED", "true");
-      apm.pushEvent.mockClear();
-      let releaseRefetch = () => {};
-      const refetchReleased = new Promise<void>((resolve) => {
-        releaseRefetch = resolve;
-      });
-      testServer.use(
-        http.get("*/api/arbeidsgiver/*", async () => {
-          await refetchReleased;
-          return HttpResponse.json(
-            createDialogmoteAG({ tiltakspakke2Gruppe: "tiltak" }),
-          );
-        }),
-        http.post(
-          "*/api/arbeidsgiver/motebehov",
-          () => new HttpResponse(null, { status: 200 }),
-        ),
-      );
-      const queryClient = new QueryClient({
-        defaultOptions: { queries: { retry: false } },
-      });
-      queryClient.setQueryData(
-        [DIALOGMOTEDATA_AG],
-        createDialogmoteAG({ tiltakspakke2Gruppe: "ukjent" }),
-      );
-      const user = userEvent.setup({ delay: null });
-
-      renderWithoutDefaultCache(<MeldBehov />, {
-        wrapper: ({ children }) => (
-          <QueryClientProvider client={queryClient}>
-            <NotificationProvider>{children}</NotificationProvider>
-          </QueryClientProvider>
-        ),
-      });
-
-      expect(
-        screen.queryByRole("button", { name: "Be om møte" }),
-      ).not.toBeInTheDocument();
-
-      releaseRefetch();
-      await screen.findByRole("textbox", { name: tiltakspakke2Label });
-      act(() => {
-        queryClient.setQueryData(
-          [DIALOGMOTEDATA_AG],
-          createDialogmoteAG({ tiltakspakke2Gruppe: "ukjent" }),
-        );
-      });
-      await user.type(
-        screen.getByRole("textbox", { name: tiltakspakke2Label }),
-        "Dette er en begrunnelse",
-      );
-      await user.click(screen.getByRole("button", { name: "Be om møte" }));
-
-      const measured = (hendelse: string) =>
-        expect(apm.pushEvent).toHaveBeenCalledWith(
-          "aid_dialogmote",
-          expect.objectContaining({
-            hendelse,
-            gruppe: "tiltak",
-            variant: "tiltak",
-          }),
-          "aid",
-        );
-      await waitFor(() => measured("sendt"));
-      measured("vist");
-      expect(apm.pushEvent).not.toHaveBeenCalledWith(
-        "aid_dialogmote",
-        expect.objectContaining({ gruppe: "ukjent" }),
-        "aid",
-      );
-    });
-
-    it("waits for a refetch paused while offline before it locks the group", async () => {
-      apm.pushEvent.mockClear();
-      mockDialogmoteData("tiltak");
-      const queryClient = new QueryClient({
-        defaultOptions: { queries: { retry: false } },
-      });
-      queryClient.setQueryData(
-        [DIALOGMOTEDATA_AG],
-        createDialogmoteAG({ tiltakspakke2Gruppe: "ukjent" }),
-      );
-      onlineManager.setOnline(false);
-      try {
-        renderWithoutDefaultCache(<MeldBehov />, {
-          wrapper: ({ children }) => (
-            <QueryClientProvider client={queryClient}>
-              <NotificationProvider>{children}</NotificationProvider>
-            </QueryClientProvider>
-          ),
-        });
-
-        expect(
-          screen.queryByRole("button", { name: "Be om møte" }),
-        ).not.toBeInTheDocument();
-
-        act(() => onlineManager.setOnline(true));
-
-        expect(
-          await screen.findByRole("textbox", { name: tiltakspakke2Label }),
-        ).toBeInTheDocument();
-        expect(apm.pushEvent).toHaveBeenCalledWith(
-          "aid_dialogmote",
-          expect.objectContaining({
-            hendelse: "vist",
-            gruppe: "tiltak",
-            variant: "tiltak",
-          }),
-          "aid",
-        );
-        expect(apm.pushEvent).not.toHaveBeenCalledWith(
-          "aid_dialogmote",
-          expect.objectContaining({ gruppe: "ukjent" }),
-          "aid",
-        );
-      } finally {
-        onlineManager.setOnline(true);
       }
     });
 
