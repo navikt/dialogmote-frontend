@@ -116,6 +116,29 @@ describe("DemoBanner", () => {
     );
   });
 
+  it("fetches again with the new choice when it changes during the first request", async () => {
+    const cookiesAtRequest: string[] = [];
+    fetch.mockImplementation((_url, init) => {
+      cookiesAtRequest.push(document.cookie);
+      return init?.method === "GET" && cookiesAtRequest.length === 1
+        ? new Promise<Response>(() => {})
+        : Promise.resolve(Response.json(activeScenario));
+    });
+    const { user } = render(<DemoBanner />);
+    await waitFor(() => expect(cookiesAtRequest).toHaveLength(1));
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Variant" }),
+      "Tiltakspakke 2",
+    );
+
+    await waitFor(() =>
+      expect(cookiesAtRequest.at(-1)).toContain(
+        "demo-tiltakspakke-variant=tiltakspakke-2",
+      ),
+    );
+  });
+
   it.each(["MOTEBEHOV_MELDT", "MOTEBEHOV_SVART_JA"])(
     "changes to %s through the existing mutation and refreshes queries",
     async (scenario) => {

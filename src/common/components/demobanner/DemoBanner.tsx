@@ -39,12 +39,14 @@ export const DemoBanner = () => {
   // The cookie is only readable in the browser, so it is read after hydration.
   useEffect(() => setVariant(readVariant()), []);
 
-  const changeVariant = (nextVariant: DemoTiltakspakkeVariant) => {
+  const changeVariant = async (nextVariant: DemoTiltakspakkeVariant) => {
     setVariant(nextVariant);
     const secure = window.location.protocol === "https:" ? "; Secure" : "";
     // biome-ignore lint/suspicious/noDocumentCookie: the API routes read the demo choice from this cookie
     document.cookie = `${DEMO_TILTAKSPAKKE_VARIANT_COOKIE}=${nextVariant}; path=/; SameSite=Lax${secure}`;
-    void queryClient.invalidateQueries();
+    // A request still in flight was sent with the old choice, and a refetch would reuse it.
+    await queryClient.cancelQueries();
+    await queryClient.invalidateQueries();
   };
 
   const hasLandingPage =
@@ -76,7 +78,9 @@ export const DemoBanner = () => {
               label="Variant"
               value={variant}
               onChange={(event) =>
-                changeVariant(event.target.value as DemoTiltakspakkeVariant)
+                void changeVariant(
+                  event.target.value as DemoTiltakspakkeVariant,
+                )
               }
             >
               {DEMO_TILTAKSPAKKE_VARIANTS.map(({ value, label }) => (
