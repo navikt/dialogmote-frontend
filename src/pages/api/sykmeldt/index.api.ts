@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { fetchConcurrentDataSM } from "@/server/data/sykmeldt/fetchConcurrentDataSM";
 import { mapDialogmoteDataSM } from "@/server/data/sykmeldt/mapDialogmoteDataSM";
-import { fetchTiltakspakke2TreatmentGroupForPerson } from "@/server/data/tiltakspakke2/fetchTiltakspakke2TreatmentGroup";
+import { fetchTiltakspakke2GruppeSM } from "@/server/data/tiltakspakke2/fetchTiltakspakke2Gruppe";
 import { withUpstreamErrorResponse } from "@/server/observability/withUpstreamErrorResponse";
 
 const handler = async (
@@ -10,7 +10,7 @@ const handler = async (
 ): Promise<void> => {
   const [data, tiltakspakke2Gruppe] = await Promise.all([
     fetchConcurrentDataSM(req),
-    fetchTiltakspakke2TreatmentGroupForPerson(req),
+    fetchTiltakspakke2GruppeSM(req),
   ]);
 
   if (data) {

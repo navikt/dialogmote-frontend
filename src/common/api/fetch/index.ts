@@ -17,7 +17,6 @@ export interface FetchOptions {
   personIdent?: string;
   orgnummer?: string;
   signal?: AbortSignal;
-  redirect?: RequestRedirect;
 }
 
 export const AUTHORIZATION_HEADER = "Authorization";
@@ -253,7 +252,6 @@ async function request<ResponseData>({
       headers: defaultRequestHeaders({ options, hasJsonBody }),
       credentials: "include",
       signal: options?.signal,
-      redirect: options?.redirect,
     });
   } catch (error) {
     if (isAbortError(error)) throw error;

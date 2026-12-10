@@ -22,47 +22,6 @@ type TokenXFetchPostBaseArgs = {
   personIdent?: string;
   orgnummer?: string;
   signal?: AbortSignal;
-  redirect?: RequestRedirect;
-};
-
-const runWithAbortSignal = <Result>(
-  signal: AbortSignal | undefined,
-  operation: () => Promise<Result>,
-): Promise<Result> => {
-  if (!signal) return operation();
-  if (signal.aborted) return Promise.reject(signal.reason);
-
-  return new Promise<Result>((resolve, reject) => {
-    const cleanup = () => signal.removeEventListener("abort", onAbort);
-    const onAbort = () => {
-      cleanup();
-      reject(signal.reason);
-    };
-
-    signal.addEventListener("abort", onAbort, { once: true });
-
-    let result: Promise<Result>;
-    try {
-      result = operation();
-    } catch (error) {
-      cleanup();
-      reject(error);
-      return;
-    }
-
-    result.then(
-      (value) => {
-        cleanup();
-        resolve(value);
-      },
-      (error: unknown) => {
-        cleanup();
-        reject(error);
-      },
-    );
-
-    if (signal.aborted) onAbort();
-  });
 };
 
 export function tokenXFetchPost<ResponseData>(
@@ -81,15 +40,13 @@ export async function tokenXFetchPost<ResponseData>({
   personIdent,
   orgnummer,
   signal,
-  redirect,
 }: TokenXFetchPostBaseArgs & {
   responseType?: "json" | "arraybuffer";
 }): Promise<ResponseData | Uint8Array> {
-  const idPortenToken = await runWithAbortSignal(signal, () =>
-    validateAndGetIdportenToken(req),
-  );
-  const oboToken = await runWithAbortSignal(signal, () =>
-    exchangeIdPortenTokenForTokenXOboToken(idPortenToken, targetApi),
+  const idPortenToken = await validateAndGetIdportenToken(req);
+  const oboToken = await exchangeIdPortenTokenForTokenXOboToken(
+    idPortenToken,
+    targetApi,
   );
 
   try {
@@ -99,7 +56,6 @@ export async function tokenXFetchPost<ResponseData>({
       personIdent,
       orgnummer,
       signal,
-      redirect,
     });
   } catch (error) {
     if (isAbortError(error)) throw error;

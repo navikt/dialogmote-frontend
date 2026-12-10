@@ -4,16 +4,15 @@ import handler from "./index.api";
 
 const mocks = vi.hoisted(() => ({
   fetchConcurrentDataSM: vi.fn(),
-  fetchTiltakspakke2TreatmentGroupForPerson: vi.fn(),
+  fetchTiltakspakke2GruppeSM: vi.fn(),
   mapDialogmoteDataSM: vi.fn(),
 }));
 
 vi.mock("@/server/data/sykmeldt/fetchConcurrentDataSM", () => ({
   fetchConcurrentDataSM: mocks.fetchConcurrentDataSM,
 }));
-vi.mock("@/server/data/tiltakspakke2/fetchTiltakspakke2TreatmentGroup", () => ({
-  fetchTiltakspakke2TreatmentGroupForPerson:
-    mocks.fetchTiltakspakke2TreatmentGroupForPerson,
+vi.mock("@/server/data/tiltakspakke2/fetchTiltakspakke2Gruppe", () => ({
+  fetchTiltakspakke2GruppeSM: mocks.fetchTiltakspakke2GruppeSM,
 }));
 vi.mock("@/server/data/sykmeldt/mapDialogmoteDataSM", () => ({
   mapDialogmoteDataSM: mocks.mapDialogmoteDataSM,
@@ -34,9 +33,7 @@ describe("sykmeldt dialogmote API", () => {
       motebehov: {},
       brevArray: [],
     });
-    mocks.fetchTiltakspakke2TreatmentGroupForPerson
-      .mockReset()
-      .mockResolvedValue("kontroll");
+    mocks.fetchTiltakspakke2GruppeSM.mockReset().mockResolvedValue("kontroll");
     mocks.mapDialogmoteDataSM.mockReset().mockReturnValue({ referater: [] });
   });
 
@@ -46,9 +43,7 @@ describe("sykmeldt dialogmote API", () => {
 
     await handler(req, res as unknown as NextApiResponse);
 
-    expect(
-      mocks.fetchTiltakspakke2TreatmentGroupForPerson,
-    ).toHaveBeenCalledWith(req);
+    expect(mocks.fetchTiltakspakke2GruppeSM).toHaveBeenCalledWith(req);
     expect(res.json).toHaveBeenCalledWith({
       referater: [],
       tiltakspakke2Gruppe: "kontroll",

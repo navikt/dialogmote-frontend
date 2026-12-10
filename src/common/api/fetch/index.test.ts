@@ -1,8 +1,6 @@
 import { inspect } from "node:util";
-import { HttpResponse, http } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loginUser } from "@/common/utils/urlUtils";
-import { testServer } from "@/mocks/testServer";
 import { trackLoginRedirect } from "@/observability/browser";
 import { FetchNetworkError, FetchResponseParseError } from "./errors";
 import { get, post } from "./index";
@@ -94,25 +92,6 @@ describe("safe fetch errors", () => {
       "/syk/dialogmoter/api/tiltakspakker/vurdering",
       expect.objectContaining({ signal }),
     );
-  });
-
-  it("does not follow a redirect when the request forbids redirects", async () => {
-    const requestPaths: string[] = [];
-    testServer.use(
-      http.post("*/redirect", ({ request }) => {
-        requestPaths.push(new URL(request.url).pathname);
-        return HttpResponse.redirect(new URL("/target", request.url), 307);
-      }),
-      http.post("*/target", ({ request }) => {
-        requestPaths.push(new URL(request.url).pathname);
-        return HttpResponse.json({});
-      }),
-    );
-
-    await expect(
-      post("/redirect", { orgnumre: ["123456789"] }, { redirect: "error" }),
-    ).rejects.toMatchObject({ name: "FetchNetworkError" });
-    expect(requestPaths).toEqual(["/redirect"]);
   });
 
   it("kaster en normalisert parsefeil uten responsinnhold", async () => {

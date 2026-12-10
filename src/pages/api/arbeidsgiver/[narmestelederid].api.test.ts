@@ -5,7 +5,7 @@ import handler from "./[narmestelederid].api";
 const mocks = vi.hoisted(() => ({
   fetchConcurrentDataAG: vi.fn(),
   fetchSykmeldtAG: vi.fn(),
-  fetchTiltakspakke2TreatmentGroupForEmployer: vi.fn(),
+  fetchTiltakspakke2GruppeAG: vi.fn(),
   logMissingMoteinnkallingAG: vi.fn(),
   mapDialogmoteDataAG: vi.fn(),
 }));
@@ -16,9 +16,8 @@ vi.mock("@/server/data/arbeidsgiver/fetchConcurrentDataAG", () => ({
 vi.mock("@/server/data/arbeidsgiver/fetchSykmeldtAG", () => ({
   fetchSykmeldtAG: mocks.fetchSykmeldtAG,
 }));
-vi.mock("@/server/data/tiltakspakke2/fetchTiltakspakke2TreatmentGroup", () => ({
-  fetchTiltakspakke2TreatmentGroupForEmployer:
-    mocks.fetchTiltakspakke2TreatmentGroupForEmployer,
+vi.mock("@/server/data/tiltakspakke2/fetchTiltakspakke2Gruppe", () => ({
+  fetchTiltakspakke2GruppeAG: mocks.fetchTiltakspakke2GruppeAG,
 }));
 vi.mock("@/server/data/arbeidsgiver/mapDialogmoteDataAG", () => ({
   mapDialogmoteDataAG: mocks.mapDialogmoteDataAG,
@@ -46,9 +45,7 @@ describe("arbeidsgiver dialogmote API", () => {
       fnr: "synthetic-fnr",
       orgnummer: "123456789",
     });
-    mocks.fetchTiltakspakke2TreatmentGroupForEmployer
-      .mockReset()
-      .mockResolvedValue("tiltak");
+    mocks.fetchTiltakspakke2GruppeAG.mockReset().mockResolvedValue("tiltak");
     mocks.logMissingMoteinnkallingAG.mockReset().mockResolvedValue(undefined);
     mocks.mapDialogmoteDataAG.mockReset().mockReturnValue({});
   });
@@ -66,9 +63,10 @@ describe("arbeidsgiver dialogmote API", () => {
       "synthetic-fnr",
       "synthetic-leder-id",
     );
-    expect(
-      mocks.fetchTiltakspakke2TreatmentGroupForEmployer,
-    ).toHaveBeenCalledWith(req, "123456789");
+    expect(mocks.fetchTiltakspakke2GruppeAG).toHaveBeenCalledWith(
+      req,
+      "123456789",
+    );
     expect(res.json).toHaveBeenCalledWith({ tiltakspakke2Gruppe: "tiltak" });
   });
 });
