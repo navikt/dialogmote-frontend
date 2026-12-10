@@ -1,5 +1,5 @@
 import type { NextApiRequest } from "next";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LoggedUpstreamError } from "@/server/observability/LoggedUpstreamError";
 import {
   fetchTiltakspakke2GruppeAG,
@@ -42,6 +42,11 @@ describe("fetchTiltakspakke2Gruppe", () => {
     mocks.enabled = true;
     mocks.isMockBackend = false;
     mocks.post.mockReset();
+    vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_UI_PREVIEW_ENABLED", "true");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it("asks only about the employer's organisation, with a timeout", async () => {
@@ -107,6 +112,18 @@ describe("fetchTiltakspakke2Gruppe", () => {
     await expect(fetchTiltakspakke2GruppeAG(req, orgnummer)).resolves.toBe(
       "ukjent",
     );
+  });
+
+  it("calls Flaggskipet but does not use the answer while the new content is off", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_UI_PREVIEW_ENABLED", "false");
+    mocks.post.mockResolvedValue(
+      vurdering([{ orgnummer, deltakelse: "TILTAKSGRUPPE" }]),
+    );
+
+    await expect(
+      fetchTiltakspakke2GruppeAG(req, orgnummer),
+    ).resolves.toBeUndefined();
+    expect(mocks.post).toHaveBeenCalledOnce();
   });
 
   it.each([false, true])(

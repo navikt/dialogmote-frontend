@@ -1,5 +1,6 @@
 import type { NextApiRequest } from "next";
 import { z } from "zod";
+import { isTiltakspakke2UiPreviewEnabled } from "@/common/publicEnv";
 import { TokenXTargetApi } from "@/server/auth/tokenXExchange";
 import { LoggedUpstreamError } from "@/server/observability/LoggedUpstreamError";
 import {
@@ -57,18 +58,12 @@ const toGruppe = (
   return "ukjent";
 };
 
-/**
- * Returns undefined when the feature is off, so no group is shown or measured.
- * The lookup is optional: any failure gives "ukjent" instead of failing the page.
- */
-const fetchTiltakspakke2Gruppe = async (
+/** The lookup is optional: any failure gives "ukjent" instead of failing the page. */
+const lookUpGruppe = async (
   req: NextApiRequest,
   path: string,
   orgnummer?: string,
-): Promise<Tiltakspakke2Gruppe | undefined> => {
-  if (serverEnv.TILTAKSPAKKE_2_ENABLED !== "true") return undefined;
-  if (isMockBackend) return "tiltak";
-
+): Promise<Tiltakspakke2Gruppe> => {
   try {
     const response = await tokenXFetchPost<unknown>({
       req,
@@ -95,6 +90,24 @@ const fetchTiltakspakke2Gruppe = async (
     }
     return "ukjent";
   }
+};
+
+/**
+ * Returns undefined when the lookup is off, so no group is shown or measured.
+ * Until the new content is turned on, Flaggskipet is called but the answer is
+ * not used. This is how prod runs before launch.
+ */
+const fetchTiltakspakke2Gruppe = async (
+  req: NextApiRequest,
+  path: string,
+  orgnummer?: string,
+): Promise<Tiltakspakke2Gruppe | undefined> => {
+  if (serverEnv.TILTAKSPAKKE_2_ENABLED !== "true") return undefined;
+
+  const gruppe = isMockBackend
+    ? "tiltak"
+    : await lookUpGruppe(req, path, orgnummer);
+  return isTiltakspakke2UiPreviewEnabled() ? gruppe : undefined;
 };
 
 export const fetchTiltakspakke2GruppeAG = (
