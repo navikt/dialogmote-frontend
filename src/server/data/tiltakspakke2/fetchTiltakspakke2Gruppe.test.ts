@@ -114,17 +114,15 @@ describe("fetchTiltakspakke2Gruppe", () => {
     );
   });
 
-  it("calls Flaggskipet but does not use the answer while the new content is off", async () => {
+  it("calls Flaggskipet without waiting for the answer while the new content is off", async () => {
     vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_UI_PREVIEW_ENABLED", "false");
-    mocks.post.mockResolvedValue(
-      vurdering([{ orgnummer, deltakelse: "TILTAKSGRUPPE" }]),
-    );
+    mocks.post.mockReturnValue(new Promise(() => {}));
 
     await expect(
       fetchTiltakspakke2GruppeAG(req, orgnummer),
     ).resolves.toBeUndefined();
     expect(mocks.post).toHaveBeenCalledOnce();
-  });
+  }, 1000);
 
   it.each([false, true])(
     "does not call Flaggskipet or report a group when the feature is off (mock backend: %s)",

@@ -94,8 +94,8 @@ const lookUpGruppe = async (
 
 /**
  * Returns undefined when the lookup is off, so no group is shown or measured.
- * Until the new content is turned on, Flaggskipet is called but the answer is
- * not used. This is how prod runs before launch.
+ * Until the new content is turned on, Flaggskipet is called without waiting
+ * for the answer. This is how prod runs before launch.
  */
 const fetchTiltakspakke2Gruppe = async (
   req: NextApiRequest,
@@ -103,11 +103,15 @@ const fetchTiltakspakke2Gruppe = async (
   orgnummer?: string,
 ): Promise<Tiltakspakke2Gruppe | undefined> => {
   if (serverEnv.TILTAKSPAKKE_2_ENABLED !== "true") return undefined;
+  if (isMockBackend) {
+    return isTiltakspakke2UiPreviewEnabled() ? "tiltak" : undefined;
+  }
 
-  const gruppe = isMockBackend
-    ? "tiltak"
-    : await lookUpGruppe(req, path, orgnummer);
-  return isTiltakspakke2UiPreviewEnabled() ? gruppe : undefined;
+  if (!isTiltakspakke2UiPreviewEnabled()) {
+    void lookUpGruppe(req, path, orgnummer);
+    return undefined;
+  }
+  return lookUpGruppe(req, path, orgnummer);
 };
 
 export const fetchTiltakspakke2GruppeAG = (
