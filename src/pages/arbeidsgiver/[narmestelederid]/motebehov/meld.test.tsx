@@ -218,7 +218,7 @@ describe("meld page arbeidsgiver", () => {
                     label: tiltakspakke2Label,
                     value: "Dette er en begrunnelse",
                     description:
-                      "Beskriv kort hva du vil ta opp i møtet og hva du ønsker at Nav bidrar med. Ikke skriv sensitiv informasjon, for eksempel detaljerte opplysninger om helse.",
+                      "Beskriv kort hva du vil ta opp i møtet og hva du ønsker at Nav bidrar med? Ikke skriv sensitiv informasjon, for eksempel opplysninger om helse.",
                   },
                 ]),
               }),

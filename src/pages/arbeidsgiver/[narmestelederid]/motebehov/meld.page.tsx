@@ -8,6 +8,7 @@ import ArbeidsgiverSide from "@/common/components/page/ArbeidsgiverSide";
 import { isInTiltaksgruppe } from "@/common/components/tiltakspakke2/isInTiltaksgruppe";
 import MeldBehovIntroAG from "@/common/components/tiltakspakke2/MeldBehovIntroAG";
 import { useTiltakspakke2Telemetry } from "@/common/components/tiltakspakke2/useTiltakspakke2Telemetry";
+import { commonTexts } from "@/common/constants/commonTexts";
 import type { MotebehovSvarRequest } from "@/types/shared/motebehov";
 import {
   arbeidsgiverLesMerLenkerSentence,
@@ -20,13 +21,12 @@ const texts = {
     "Som arbeidsgiver kan du når som helst i sykefraværsperioden be om et dialogmøte med Nav og den sykemeldte. Det gjør du ved å fylle ut og sende inn skjemaet nedenfor.",
   formLabels: {
     begrunnelseLabel: "Hvorfor ønsker du et dialogmøte? (Må fylles ut)",
-    begrunnelseDescription:
-      "Hva ønsker du å ta opp i møtet? Hva tenker du at Nav kan bistå med?",
+    begrunnelseDescription: `Hva ønsker du å ta opp i møtet? Hva tenker du at Nav kan bistå med? ${commonTexts.noSensitiveInfo}`,
   },
   tiltakspakke2FormLabels: {
     begrunnelseLabel: "Hvorfor ønsker du et dialogmøte med Nav? (Må fylles ut)",
     begrunnelseDescription:
-      "Beskriv kort hva du vil ta opp i møtet og hva du ønsker at Nav bidrar med.",
+      "Beskriv kort hva du vil ta opp i møtet og hva du ønsker at Nav bidrar med? Ikke skriv sensitiv informasjon, for eksempel opplysninger om helse.",
   },
 };
 

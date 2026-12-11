@@ -8,14 +8,14 @@ import { tiltakspakke2InnholdTracker } from "@/observability/tiltakspakke2Teleme
 const track = tiltakspakke2InnholdTracker("meld_behov_arbeidsgiver");
 
 const MeldBehovIntroAG = () => (
-  <div className="mb-8 flex flex-col gap-4">
+  <div className="mb-8 flex flex-col gap-6">
     <BodyLong size="large">
       Dialogmøte med Nav er et møte mellom deg, arbeidstakeren din, en
       Nav-veileder og eventuelt sykmelder for å finne ut hva som skal til for at
       arbeidstaker kommer tilbake i arbeid.
     </BodyLong>
 
-    <div>
+    <div className="flex flex-col gap-3">
       <Heading size="small" level="2">
         Dette kan Nav bidra med i møtet
       </Heading>
@@ -32,45 +32,41 @@ const MeldBehovIntroAG = () => (
           Være en objektiv part i samspillet mellom dere som er med i møtet.
         </List.Item>
       </List>
+      <ReadMore
+        header="Spørsmål du kan få hjelp med utenom dialogmøte med Nav"
+        onOpenChange={track.onOpenChange("hjelp_utenom_mote")}
+      >
+        <List>
+          <List.Item>
+            <strong>
+              Veiledning og råd om hjelpemidler og tilrettelegging av det
+              fysiske miljøet på arbeidsplassen.
+            </strong>{" "}
+            <Link
+              href={ARBEIDSGIVER_HJELPEMIDDELSENTRAL_URL}
+              onClick={track.onLinkClick("hjelpemiddelsentral")}
+            >
+              Kontakt hjelpemiddelsentralen.
+            </Link>
+          </List.Item>
+          <List.Item>
+            <strong>Generell oppfølging og ytelser.</strong>{" "}
+            <Link
+              href={KONTAKT_INFO_URL_AG}
+              onClick={track.onLinkClick("kontakt_nav")}
+            >
+              Kontakt Nav.
+            </Link>
+          </List.Item>
+          <List.Item>
+            <strong>Arbeidstakers funksjonsevne.</strong> Del oppfølgingsplan
+            eller inviter fastlegen til dialogmøte 1.
+          </List.Item>
+        </List>
+      </ReadMore>
     </div>
 
-    <ReadMore
-      header="Spørsmål du kan få hjelp med utenom dialogmøte med Nav"
-      onOpenChange={track.onOpenChange("hjelp_utenom_mote")}
-    >
-      <List>
-        <List.Item>
-          <strong>
-            Veiledning og råd om hjelpemidler og tilrettelegging av det fysiske
-            miljøet på arbeidsplassen.
-          </strong>{" "}
-          <Link
-            href={ARBEIDSGIVER_HJELPEMIDDELSENTRAL_URL}
-            onClick={track.onLinkClick("hjelpemiddelsentral")}
-          >
-            Kontakt hjelpemiddelsentralen.
-          </Link>
-        </List.Item>
-        <List.Item>
-          <strong>Generell oppfølging og ytelser.</strong>{" "}
-          <Link
-            href={KONTAKT_INFO_URL_AG}
-            onClick={track.onLinkClick("kontakt_nav")}
-          >
-            Kontakt Nav.
-          </Link>
-        </List.Item>
-        <List.Item>
-          <strong>Arbeidstakers funksjonsevne.</strong> Del oppfølgingsplan
-          eller inviter fastlegen til dialogmøte 1.
-        </List.Item>
-      </List>
-    </ReadMore>
-
-    <hr
-      className="mt-4"
-      style={{ borderColor: "var(--ax-border-neutral-subtle)" }}
-    />
+    <hr style={{ borderColor: "var(--ax-border-neutral-subtle)" }} />
   </div>
 );
 
