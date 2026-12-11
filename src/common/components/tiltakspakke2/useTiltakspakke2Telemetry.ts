@@ -7,8 +7,8 @@ import type { DialogmoteData } from "@/types/shared/dialogmote";
 import { isInTiltaksgruppe } from "./isInTiltaksgruppe";
 
 /**
- * Reports one view per page mount once the group is known. The group is absent
- * while the feature is off, so nothing is reported then.
+ * Reports one view per page mount once the group is known. A hidden package has
+ * no group, so it does not produce Tiltakspakke 2 telemetry.
  */
 export const useTiltakspakke2Telemetry = (
   flate: Tiltakspakke2Flate,

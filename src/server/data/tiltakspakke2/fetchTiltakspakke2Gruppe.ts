@@ -1,7 +1,6 @@
 import type { NextApiRequest } from "next";
 import { z } from "zod";
 import { DEMO_TILTAKSPAKKE_VARIANT_COOKIE } from "@/common/demoTiltakspakkeVariant";
-import { isTiltakspakke2Enabled } from "@/common/publicEnv";
 import { TokenXTargetApi } from "@/server/auth/tokenXExchange";
 import { LoggedUpstreamError } from "@/server/observability/LoggedUpstreamError";
 import {
@@ -43,10 +42,13 @@ const logContext = {
 const toGruppe = (
   vurdering: Vurdering,
   orgnummer?: string,
-): Tiltakspakke2Gruppe => {
-  const deltakelser = vurdering
-    .filter((pakke) => pakke.tiltakspakkeId === "DIALOGMOTE_TILTAKSPAKKE_2")
-    .flatMap((pakke) => pakke.virksomheter)
+): Tiltakspakke2Gruppe | undefined => {
+  const tiltakspakke = vurdering.find(
+    (pakke) => pakke.tiltakspakkeId === "DIALOGMOTE_TILTAKSPAKKE_2",
+  );
+  if (!tiltakspakke) return undefined;
+
+  const deltakelser = tiltakspakke.virksomheter
     .filter(
       (virksomhet) =>
         orgnummer === undefined || virksomhet.orgnummer === orgnummer,
@@ -64,7 +66,7 @@ const lookUpGruppe = async (
   req: NextApiRequest,
   path: string,
   orgnummer?: string,
-): Promise<Tiltakspakke2Gruppe> => {
+): Promise<Tiltakspakke2Gruppe | undefined> => {
   try {
     const response = await tokenXFetchPost<unknown>({
       req,
@@ -99,19 +101,14 @@ const demoGruppe = (req: NextApiRequest): Tiltakspakke2Gruppe | undefined =>
     : undefined;
 
 /**
- * Returns the group only while Tiltakspakke 2 is on. Before launch, Flaggskipet
- * is still called, but the page neither waits for nor uses the answer.
- * Demo and local use the variant chosen in the demo banner instead.
+ * Flaggskipet controls whether Tiltakspakke 2 is returned. Demo uses the
+ * variant chosen in the demo banner instead.
  */
 const fetchTiltakspakke2Gruppe = async (
   req: NextApiRequest,
   path: string,
   orgnummer?: string,
 ): Promise<Tiltakspakke2Gruppe | undefined> => {
-  if (!isTiltakspakke2Enabled()) {
-    if (!isMockBackend) void lookUpGruppe(req, path, orgnummer);
-    return undefined;
-  }
   return isMockBackend ? demoGruppe(req) : lookUpGruppe(req, path, orgnummer);
 };
 

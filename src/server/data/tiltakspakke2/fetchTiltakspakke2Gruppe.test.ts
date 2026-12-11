@@ -1,5 +1,5 @@
 import type { NextApiRequest } from "next";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LoggedUpstreamError } from "@/server/observability/LoggedUpstreamError";
 import {
   fetchTiltakspakke2GruppeAG,
@@ -35,11 +35,6 @@ describe("fetchTiltakspakke2Gruppe", () => {
   beforeEach(() => {
     mocks.isMockBackend = false;
     mocks.post.mockReset();
-    vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_ENABLED", "true");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("asks only about the employer's organisation, with a timeout", async () => {
@@ -94,44 +89,37 @@ describe("fetchTiltakspakke2Gruppe", () => {
         [{ orgnummer, deltakelse: "TILTAKSGRUPPE" }],
         "OPPFOLGINGSPLAN_TILTAKSPAKKE_1",
       ),
+      undefined,
     ],
     [
       "another organisation",
       vurdering([{ orgnummer: annetOrgnummer, deltakelse: "TILTAKSGRUPPE" }]),
+      "ukjent",
     ],
-  ])("does not count %s", async (_name, response) => {
+  ])("does not count %s", async (_name, response, expected) => {
     mocks.post.mockResolvedValue(response);
 
     await expect(fetchTiltakspakke2GruppeAG(req, orgnummer)).resolves.toBe(
-      "ukjent",
+      expected,
     );
   });
 
-  it("calls Flaggskipet without waiting for the answer while the new content is off", async () => {
-    vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_ENABLED", "false");
-    mocks.post.mockReturnValue(new Promise(() => {}));
+  it("does not return a group when Flaggskipet hides the package", async () => {
+    mocks.post.mockResolvedValue([]);
 
     await expect(
       fetchTiltakspakke2GruppeAG(req, orgnummer),
     ).resolves.toBeUndefined();
-    expect(mocks.post).toHaveBeenCalledOnce();
-  }, 1000);
+  });
 
   it.each([
-    ["Tiltakspakke 2 is chosen", "true", "tiltakspakke-2", "tiltak"],
-    ["Standard is chosen", "true", "standard", undefined],
-    ["nothing is chosen", "true", undefined, undefined],
-    [
-      "Tiltakspakke 2 is chosen but the feature is off",
-      "false",
-      "tiltakspakke-2",
-      undefined,
-    ],
+    ["Tiltakspakke 2 is chosen", "tiltakspakke-2", "tiltak"],
+    ["Standard is chosen", "standard", undefined],
+    ["nothing is chosen", undefined, undefined],
   ])(
     "uses the demo choice instead of Flaggskipet when %s",
-    async (_name, enabled, variant, expected) => {
+    async (_name, variant, expected) => {
       mocks.isMockBackend = true;
-      vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_ENABLED", enabled);
       const demoReq = {
         cookies: variant ? { "demo-tiltakspakke-variant": variant } : {},
       } as unknown as NextApiRequest;

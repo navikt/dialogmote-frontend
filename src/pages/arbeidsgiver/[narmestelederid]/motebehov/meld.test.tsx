@@ -1,7 +1,7 @@
 import { act, waitFor, within } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import mockRouter from "next-router-mock";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { createDialogmoteAG } from "@/mocks/data/factories/dialogmote";
 import { meldMotebehovAGFixture } from "@/mocks/data/fixtures/form";
@@ -47,7 +47,7 @@ describe("meld page arbeidsgiver", () => {
       const { user } = render(<MeldBehov />);
 
       await user.type(
-        screen.getByRole("textbox", {
+        await screen.findByRole("textbox", {
           name: /Hvorfor ønsker du et dialogmøte/i,
         }),
         "Dette er en begrunnelse",
@@ -107,7 +107,7 @@ describe("meld page arbeidsgiver", () => {
       const { user } = render(<MeldBehov />);
 
       await user.type(
-        screen.getByRole("textbox", {
+        await screen.findByRole("textbox", {
           name: /Hvorfor ønsker du et dialogmøte/i,
         }),
         "Dette er en begrunnelse",
@@ -162,17 +162,12 @@ describe("meld page arbeidsgiver", () => {
       "Hvorfor ønsker du et dialogmøte med Nav? (Må fylles ut)";
 
     const mockDialogmoteData = (tiltakspakke2Gruppe: Tiltakspakke2Gruppe) => {
-      vi.stubEnv("NEXT_PUBLIC_TILTAKSPAKKE_2_ENABLED", "true");
       testServer.use(
         http.get("*/api/arbeidsgiver/*", () =>
           HttpResponse.json(createDialogmoteAG({ tiltakspakke2Gruppe })),
         ),
       );
     };
-
-    afterEach(() => {
-      vi.unstubAllEnvs();
-    });
 
     it("explains what Nav can contribute and sends the new question to the tiltaksgruppe", async () => {
       mockDialogmoteData("tiltak");
@@ -314,7 +309,7 @@ describe("meld page arbeidsgiver", () => {
     const { user } = render(<MeldBehov />);
 
     await user.click(
-      screen.getByRole("checkbox", {
+      await screen.findByRole("checkbox", {
         name: "Jeg ønsker at sykmelder (lege/behandler) også deltar i møtet.",
       }),
     );

@@ -42,7 +42,6 @@ vi.mock("@/server/utils/serverEnv", () => ({
 vi.mock("@/common/publicEnv", () => ({
   isLocal: false,
   isDemoOrLocal: false,
-  isTiltakspakke2Enabled: () => false,
 }));
 
 const req = {

@@ -20,6 +20,3 @@ export const isDemoOrLocal =
   process.env.NEXT_PUBLIC_RUNTIME_ENVIRONMENT === "demo";
 
 export const isLocal = process.env.NEXT_PUBLIC_IS_DEVELOPMENT === "true";
-
-export const isTiltakspakke2Enabled = (): boolean =>
-  process.env.NEXT_PUBLIC_TILTAKSPAKKE_2_ENABLED === "true";
