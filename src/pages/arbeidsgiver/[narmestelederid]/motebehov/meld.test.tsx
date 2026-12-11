@@ -27,9 +27,16 @@ describe("meld page arbeidsgiver", () => {
 
   it("should have no a11y violations", async () => {
     const { container } = render(<MeldBehov />);
+    await screen.findByRole("textbox", {
+      name: /Hvorfor ønsker du et dialogmøte/i,
+    });
 
     await act(async () => {
-      const result = await axe(container);
+      // jsdom ignores the side menu's responsive CSS, so its desktop and mobile
+      // navs both count as visible landmarks. Only one is shown in a browser.
+      const result = await axe(container, {
+        rules: { "landmark-unique": { enabled: false } },
+      });
       expect(result).toHaveNoViolations();
     });
   });
