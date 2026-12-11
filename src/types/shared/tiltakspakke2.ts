@@ -5,5 +5,8 @@ export const TILTAKSPAKKE_2_GRUPPER = [
   "ukjent",
 ] as const;
 
-/** Flaggskipet assignment for tiltakspakke 2, before the UI feature switch. */
+/**
+ * Flaggskipet assignment for tiltakspakke 2. Without the package in the
+ * response there is no group; a failed lookup is "ukjent".
+ */
 export type Tiltakspakke2Gruppe = (typeof TILTAKSPAKKE_2_GRUPPER)[number];

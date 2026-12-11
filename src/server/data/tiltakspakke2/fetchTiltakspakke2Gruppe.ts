@@ -43,12 +43,13 @@ const toGruppe = (
   vurdering: Vurdering,
   orgnummer?: string,
 ): Tiltakspakke2Gruppe | undefined => {
-  const tiltakspakke = vurdering.find(
+  const pakker = vurdering.filter(
     (pakke) => pakke.tiltakspakkeId === "DIALOGMOTE_TILTAKSPAKKE_2",
   );
-  if (!tiltakspakke) return undefined;
+  if (pakker.length === 0) return undefined;
 
-  const deltakelser = tiltakspakke.virksomheter
+  const deltakelser = pakker
+    .flatMap((pakke) => pakke.virksomheter)
     .filter(
       (virksomhet) =>
         orgnummer === undefined || virksomhet.orgnummer === orgnummer,
