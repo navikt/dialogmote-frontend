@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { loginUser } from "@/common/utils/urlUtils";
 import { trackLoginRedirect } from "@/observability/browser";
 import { FetchNetworkError, FetchResponseParseError } from "./errors";
-import { get } from "./index";
+import { get, post } from "./index";
 
 vi.mock("@/common/utils/urlUtils", () => ({ loginUser: vi.fn() }));
 vi.mock("@/observability/browser", () => ({ trackLoginRedirect: vi.fn() }));
@@ -74,6 +74,23 @@ describe("safe fetch errors", () => {
       expect.objectContaining({
         name: "AbortError",
       }),
+    );
+  });
+
+  it("sender AbortSignal videre til fetch", async () => {
+    const signal = new AbortController().signal;
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response("[]", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await post("/syk/dialogmoter/api/tiltakspakker/vurdering", undefined, {
+      signal,
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/syk/dialogmoter/api/tiltakspakker/vurdering",
+      expect.objectContaining({ signal }),
     );
   });
 

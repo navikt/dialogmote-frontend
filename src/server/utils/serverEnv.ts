@@ -3,6 +3,7 @@ export interface IServerEnvironmentVariables {
   ISDIALOGMOTE_HOST: string;
   SYFOMOTEBEHOV_HOST: string;
   DINESYKMELDTE_BACKEND_HOST: string;
+  FLAGGSKIPET_HOST: string;
   TOKEN_X_WELL_KNOWN_URL: string;
   TOKEN_X_CLIENT_ID: string;
   TOKEN_X_PRIVATE_JWK: string;
@@ -18,6 +19,7 @@ export interface IServerEnvironmentVariables {
   IDPORTEN_CLIENT_ID: string;
   SYFOMOTEBEHOV_CLIENT_ID: string;
   DINESYKMELDTE_BACKEND_CLIEND_ID: string;
+  FLAGGSKIPET_CLIENT_ID: string;
   ISDIALOGMOTE_CLIENT_ID: string;
 }
 

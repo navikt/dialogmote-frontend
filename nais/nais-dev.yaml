@@ -88,6 +88,10 @@ spec:
       value: "dev-gcp:team-esyfo:dinesykmeldte-backend"
     - name : ISDIALOGMOTE_CLIENT_ID
       value: "dev-gcp:teamsykefravr:isdialogmote"
+    - name: FLAGGSKIPET_HOST
+      value: http://flaggskipet
+    - name: FLAGGSKIPET_CLIENT_ID
+      value: "dev-gcp:team-esyfo:flaggskipet"
     - name: DISPLAY_TESTSCENARIO_SELECTOR
       value: "false"
   accessPolicy:
@@ -101,5 +105,6 @@ spec:
           namespace: personbruker
         - application: syfomotebehov
         - application: dinesykmeldte-backend
+        - application: flaggskipet
       external:
         - host: dekoratoren.dev.nav.no

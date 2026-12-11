@@ -5,6 +5,7 @@ import handler from "./[narmestelederid].api";
 const mocks = vi.hoisted(() => ({
   fetchConcurrentDataAG: vi.fn(),
   fetchSykmeldtAG: vi.fn(),
+  fetchTiltakspakke2GruppeAG: vi.fn(),
   logMissingMoteinnkallingAG: vi.fn(),
   mapDialogmoteDataAG: vi.fn(),
 }));
@@ -14,6 +15,9 @@ vi.mock("@/server/data/arbeidsgiver/fetchConcurrentDataAG", () => ({
 }));
 vi.mock("@/server/data/arbeidsgiver/fetchSykmeldtAG", () => ({
   fetchSykmeldtAG: mocks.fetchSykmeldtAG,
+}));
+vi.mock("@/server/data/tiltakspakke2/fetchTiltakspakke2Gruppe", () => ({
+  fetchTiltakspakke2GruppeAG: mocks.fetchTiltakspakke2GruppeAG,
 }));
 vi.mock("@/server/data/arbeidsgiver/mapDialogmoteDataAG", () => ({
   mapDialogmoteDataAG: mocks.mapDialogmoteDataAG,
@@ -39,8 +43,9 @@ describe("arbeidsgiver dialogmote API", () => {
     });
     mocks.fetchSykmeldtAG.mockReset().mockResolvedValue({
       fnr: "synthetic-fnr",
-      orgnummer: "synthetic-orgnummer",
+      orgnummer: "123456789",
     });
+    mocks.fetchTiltakspakke2GruppeAG.mockReset().mockResolvedValue("tiltak");
     mocks.logMissingMoteinnkallingAG.mockReset().mockResolvedValue(undefined);
     mocks.mapDialogmoteDataAG.mockReset().mockReturnValue({});
   });
@@ -58,6 +63,10 @@ describe("arbeidsgiver dialogmote API", () => {
       "synthetic-fnr",
       "synthetic-leder-id",
     );
-    expect(res.json).toHaveBeenCalledWith({});
+    expect(mocks.fetchTiltakspakke2GruppeAG).toHaveBeenCalledWith(
+      req,
+      "123456789",
+    );
+    expect(res.json).toHaveBeenCalledWith({ tiltakspakke2Gruppe: "tiltak" });
   });
 });

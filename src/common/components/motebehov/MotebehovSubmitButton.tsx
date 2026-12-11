@@ -10,9 +10,14 @@ import type { MotebehovSkjemaType } from "@/types/shared/motebehov";
 interface Props {
   skjemaType: MotebehovSkjemaType;
   children: string;
+  description?: string;
 }
 
-export const MotebehovSubmitButton = ({ skjemaType, children }: Props) => {
+export const MotebehovSubmitButton = ({
+  skjemaType,
+  children,
+  description,
+}: Props) => {
   const landingUrl = useLandingUrl();
   const { trackEvent } = useAnalytics();
 
@@ -48,6 +53,9 @@ export const MotebehovSubmitButton = ({ skjemaType, children }: Props) => {
           </NextLink>
         </LinkCard.Anchor>
       </LinkCard.Title>
+      {description && (
+        <LinkCard.Description>{description}</LinkCard.Description>
+      )}
     </LinkCard>
   );
 };
