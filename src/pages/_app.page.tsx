@@ -53,7 +53,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       <NotificationProvider>
         <QueryClientProvider client={queryClient}>
           <Theme theme="light" asChild>
-            <Box asChild background="neutral-soft">
+            <Box asChild background="default">
               <main tabIndex={-1} id="maincontent" className="min-h-screen">
                 {isDemoOrLocal && <DemoBanner />}
                 {isAudienceSykmeldt ? (
