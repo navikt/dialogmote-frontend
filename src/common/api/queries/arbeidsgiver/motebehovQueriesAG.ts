@@ -9,7 +9,12 @@ import type {
   MotebehovSvarRequestAG,
 } from "@/types/shared/motebehov";
 
-export const useSvarPaMotebehovAG = () => {
+interface Options {
+  /** Runs once the answer is saved, before the page navigates away. */
+  onSaved?: () => void;
+}
+
+export const useSvarPaMotebehovAG = ({ onSaved }: Options = {}) => {
   const basepath = useApiBasePath();
   const narmesteLederId = useNarmesteLederId();
   const router = useRouter();
@@ -35,6 +40,7 @@ export const useSvarPaMotebehovAG = () => {
       clearNotifications();
     },
     onSuccess: async () => {
+      onSaved?.();
       await router.push(landingUrl);
 
       displaySuccessToast(

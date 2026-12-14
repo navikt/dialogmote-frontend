@@ -21,6 +21,7 @@ type TokenXFetchPostBaseArgs = {
   data?: unknown;
   personIdent?: string;
   orgnummer?: string;
+  signal?: AbortSignal;
 };
 
 export function tokenXFetchPost<ResponseData>(
@@ -38,6 +39,7 @@ export async function tokenXFetchPost<ResponseData>({
   responseType,
   personIdent,
   orgnummer,
+  signal,
 }: TokenXFetchPostBaseArgs & {
   responseType?: "json" | "arraybuffer";
 }): Promise<ResponseData | Uint8Array> {
@@ -53,6 +55,7 @@ export async function tokenXFetchPost<ResponseData>({
       responseType,
       personIdent,
       orgnummer,
+      signal,
     });
   } catch (error) {
     if (isAbortError(error)) throw error;

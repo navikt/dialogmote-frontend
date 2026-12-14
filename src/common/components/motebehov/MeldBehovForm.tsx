@@ -89,9 +89,8 @@ function MeldBehovForm({
     name: harBehovForTolkCheckbox,
   });
 
-  const begrunnelseDescriptionWithNoSensitiveInfoText = begrunnelseDescription
-    ? `${begrunnelseDescription} ${commonTexts.noSensitiveInfo}`
-    : commonTexts.noSensitiveInfo;
+  const begrunnelseDescriptionText =
+    begrunnelseDescription ?? commonTexts.noSensitiveInfo;
 
   function onSubmit(data: FormValues) {
     const fieldSnapshots: FieldSnapshot[] = [];
@@ -101,7 +100,7 @@ function MeldBehovForm({
       label: begrunnelseLabel,
       fieldType: "TEXT",
       value: data[behovBegrunnelseTextArea],
-      description: begrunnelseDescriptionWithNoSensitiveInfoText,
+      description: begrunnelseDescriptionText,
     });
 
     fieldSnapshots.push({
@@ -171,7 +170,7 @@ function MeldBehovForm({
               {...field}
               id={behovBegrunnelseTextArea}
               label={begrunnelseLabel}
-              description={begrunnelseDescriptionWithNoSensitiveInfoText}
+              description={begrunnelseDescriptionText}
               maxLength={MAX_LENGTH_BEHOV_BEGRUNNELSE}
               minRows={4}
               error={errors[behovBegrunnelseTextArea]?.message}

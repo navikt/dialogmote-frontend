@@ -39,7 +39,10 @@ vi.mock("@/server/utils/serverEnv", () => ({
     ISDIALOGMOTE_HOST: "/isdialogmote",
   },
 }));
-vi.mock("@/common/publicEnv", () => ({ isLocal: false, isDemoOrLocal: false }));
+vi.mock("@/common/publicEnv", () => ({
+  isLocal: false,
+  isDemoOrLocal: false,
+}));
 
 const req = {
   query: {

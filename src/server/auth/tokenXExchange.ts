@@ -12,6 +12,7 @@ export enum TokenXTargetApi {
   SYFOMOTEBEHOV = "SYFOMOTEBEHOV",
   ISDIALOGMOTE = "ISDIALOGMOTE",
   DINESYKMELDTE_BACKEND = "DINESYKMELDTE_BACKEND",
+  FLAGGSKIPET = "FLAGGSKIPET",
 }
 
 export async function exchangeIdPortenTokenForTokenXOboToken(
@@ -69,7 +70,7 @@ function throwTokenXExchangeError(
 
 export function tokenXTargetApiToUpstream(
   targetApi: TokenXTargetApi,
-): "syfomotebehov" | "isdialogmote" | "dinesykmeldte-backend" {
+): "syfomotebehov" | "isdialogmote" | "dinesykmeldte-backend" | "flaggskipet" {
   switch (targetApi) {
     case TokenXTargetApi.SYFOMOTEBEHOV:
       return "syfomotebehov";
@@ -77,6 +78,8 @@ export function tokenXTargetApiToUpstream(
       return "isdialogmote";
     case TokenXTargetApi.DINESYKMELDTE_BACKEND:
       return "dinesykmeldte-backend";
+    case TokenXTargetApi.FLAGGSKIPET:
+      return "flaggskipet";
     default:
       return assertUnreachable(targetApi);
   }
@@ -90,6 +93,8 @@ function getClientIdForTokenXTargetApi(targetApi: TokenXTargetApi): string {
       return serverEnv.ISDIALOGMOTE_CLIENT_ID;
     case TokenXTargetApi.DINESYKMELDTE_BACKEND:
       return serverEnv.DINESYKMELDTE_BACKEND_CLIEND_ID;
+    case TokenXTargetApi.FLAGGSKIPET:
+      return serverEnv.FLAGGSKIPET_CLIENT_ID;
     default:
       return assertUnreachable(targetApi);
   }
