@@ -98,7 +98,7 @@ spec:
         - application: sykmeldinger-arbeidsgiver
           namespace: teamsykmelding
         - application: nav-dekoratoren
-          namespace: personbruker
+          namespace: navno
         - application: syfomotebehov
         - application: dinesykmeldte-backend
       external:
