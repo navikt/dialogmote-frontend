@@ -22,4 +22,4 @@ jobs:
     with:
       app: dialogmote-frontend
       base-path: /syk/dialogmoter
-      node-version: 24.x
+      node-version: "26"
