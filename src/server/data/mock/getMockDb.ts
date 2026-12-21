@@ -14,7 +14,8 @@ export type TestScenario =
   | "DIALOGMOTE_INNKALLING"
   | "DIALOGMOTE_ENDRET"
   | "DIALOGMOTE_ENDRET_V2"
-  | "DIALOGMOTE_AVLYST";
+  | "DIALOGMOTE_AVLYST"
+  | "DIALOGMOTE_REFERAT";
 
 export interface MockSetup {
   sykmeldt?: SykmeldtDTO; //For arbeidsgiver

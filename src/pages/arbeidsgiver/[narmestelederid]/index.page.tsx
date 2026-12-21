@@ -45,26 +45,37 @@ const Content = ({ dialogmoteData }: Props) => {
     dialogmoteData.data?.motebehov,
   );
 
+  if (!showTiltakspakke2) {
+    return (
+      <>
+        <MotebehovPanelAG motebehov={dialogmoteData.data?.motebehov} />
+        <MoteinnkallingPanel
+          moteinnkalling={dialogmoteData.data?.moteinnkalling}
+        />
+        <ReferaterPanel referater={dialogmoteData.data?.referater}>
+          <InfoTilArbeidsgiver />
+        </ReferaterPanel>
+      </>
+    );
+  }
+
   return (
     <>
-      {showTiltakspakke2 && (
-        <>
-          <BodyLong size="large" className="mb-6">
-            {texts.tiltakspakke2Intro}
-          </BodyLong>
-          <Dialogmote1PanelAG />
-          <DialogmoteMedNavPanelAG skjemaType={skjemaType} />
-        </>
-      )}
-      {(!showTiltakspakke2 || !skjemaType) && (
-        <MotebehovPanelAG motebehov={dialogmoteData.data?.motebehov} />
-      )}
       <MoteinnkallingPanel
         moteinnkalling={dialogmoteData.data?.moteinnkalling}
       />
+      {!skjemaType && (
+        <MotebehovPanelAG motebehov={dialogmoteData.data?.motebehov} />
+      )}
       <ReferaterPanel referater={dialogmoteData.data?.referater}>
         <InfoTilArbeidsgiver />
       </ReferaterPanel>
+
+      <BodyLong size="large" className="mb-6">
+        {texts.tiltakspakke2Intro}
+      </BodyLong>
+      <Dialogmote1PanelAG />
+      <DialogmoteMedNavPanelAG skjemaType={skjemaType} />
     </>
   );
 };
@@ -76,7 +87,7 @@ const Home: NextPage = () => {
   return (
     <ArbeidsgiverSide title={texts.title}>
       <Content dialogmoteData={dialogmoteData} />
-      <VideoPanel />
+      {!isInTiltaksgruppe(dialogmoteData.data) && <VideoPanel />}
       <PersonvernInfo />
     </ArbeidsgiverSide>
   );

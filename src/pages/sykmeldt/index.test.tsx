@@ -2,9 +2,11 @@ import { waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import mockRouter from "next-router-mock";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createInnkallelseBrev } from "@/mocks/data/factories/brev";
 import { createDialogmoteSM } from "@/mocks/data/factories/dialogmote";
 import { testServer } from "@/mocks/testServer";
 import Home from "@/pages/sykmeldt/index.page";
+import type { DialogmoteData } from "@/types/shared/dialogmote";
 import type { Tiltakspakke2Gruppe } from "@/types/shared/tiltakspakke2";
 import { render, screen } from "../../test/testUtils";
 
@@ -25,11 +27,21 @@ describe("landing page sykmeldt with tiltakspakke 2", () => {
     mockRouter.setCurrentUrl("/sykmeldt");
   });
 
-  const mockDialogmoteData = (tiltakspakke2Gruppe: Tiltakspakke2Gruppe) =>
+  const mockDialogmoteData = (
+    tiltakspakke2Gruppe: Tiltakspakke2Gruppe,
+    data?: Partial<DialogmoteData>,
+  ) =>
     testServer.use(
       http.get("*/api/sykmeldt", () =>
-        HttpResponse.json(createDialogmoteSM({ tiltakspakke2Gruppe })),
+        HttpResponse.json(createDialogmoteSM({ tiltakspakke2Gruppe, ...data })),
       ),
+    );
+
+  const videoHeading = { name: "En film om dialogmøter" };
+
+  const isBefore = (first: HTMLElement, second: HTMLElement) =>
+    !!(
+      first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
     );
 
   it("replaces the general guidance with the new panels for the tiltaksgruppe", async () => {
@@ -43,6 +55,35 @@ describe("landing page sykmeldt with tiltakspakke 2", () => {
     expect(
       screen.queryByRole("link", veilederInfoLink),
     ).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", videoHeading)).not.toBeInTheDocument();
+  });
+
+  it("shows the meeting status above the new panels for the tiltaksgruppe", async () => {
+    mockDialogmoteData("tiltak", {
+      moteinnkalling: createInnkallelseBrev(),
+      referater: [
+        {
+          uuid: "referat_uuid",
+          createdAt: "2019-10-08",
+          tid: "2019-10-08",
+          lestDato: null,
+          document: [],
+        },
+      ],
+    });
+
+    render(<Home />);
+
+    const innkalling = await screen.findByRole("heading", {
+      name: "Du er innkalt til dialogmøte",
+    });
+    const referat = screen.getByRole("heading", {
+      name: "Referat fra dialogmøte",
+    });
+    const dialogmote1 = screen.getByRole("heading", { name: "Dialogmøte 1" });
+
+    expect(isBefore(innkalling, referat)).toBe(true);
+    expect(isBefore(referat, dialogmote1)).toBe(true);
   });
 
   it("keeps the current page for the control group", async () => {
@@ -53,6 +94,7 @@ describe("landing page sykmeldt with tiltakspakke 2", () => {
     expect(
       await screen.findByRole("link", veilederInfoLink),
     ).toBeInTheDocument();
+    expect(screen.getByRole("heading", videoHeading)).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Dialogmøte 1" }),
     ).not.toBeInTheDocument();

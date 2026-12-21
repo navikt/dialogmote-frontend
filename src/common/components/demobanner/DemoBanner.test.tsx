@@ -54,7 +54,7 @@ afterEach(() => {
 });
 
 describe("DemoBanner", () => {
-  it("shows the demo warning and all seven scenarios in two native groups", async () => {
+  it("shows the demo warning and all scenarios in two native groups", async () => {
     render(<DemoBanner />);
 
     expect(
@@ -88,8 +88,9 @@ describe("DemoBanner", () => {
       "Endret Dialogmøte",
       "Endret Dialogmøte (ENDRET)",
       "Avlyst Dialogmøte",
+      "Referat etter dialogmøte",
     ]);
-    expect(within(select).getAllByRole("option")).toHaveLength(8);
+    expect(within(select).getAllByRole("option")).toHaveLength(9);
   });
 
   it("starts with the prod content and lets the demo show Tiltakspakke 2", async () => {

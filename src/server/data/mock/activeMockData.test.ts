@@ -21,6 +21,7 @@ describe("mock scenarios", () => {
     "DIALOGMOTE_ENDRET",
     "DIALOGMOTE_ENDRET_V2",
     "DIALOGMOTE_AVLYST",
+    "DIALOGMOTE_REFERAT",
   ])("resolves %s with independent audience data", (scenario) => {
     const setup = getMockSetupForScenario(scenario);
 

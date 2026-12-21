@@ -49,25 +49,34 @@ const Content = ({ dialogmoteData }: Props) => {
     dialogmoteData.data?.motebehov,
   );
 
+  if (!showTiltakspakke2) {
+    return (
+      <>
+        <MotebehovPanelSM motebehov={dialogmoteData.data?.motebehov} />
+        <MoteinnkallingPanel
+          moteinnkalling={dialogmoteData.data?.moteinnkalling}
+        />
+        <ReferaterPanel referater={dialogmoteData.data?.referater} />
+      </>
+    );
+  }
+
   return (
     <>
-      {showTiltakspakke2 && (
-        <>
-          <BodyLong size="large" className="mb-6">
-            {texts.tiltakspakke2Intro}
-          </BodyLong>
-          <Dialogmote1PanelSM />
-          <DialogmoteMedNavPanelSM skjemaType={skjemaType} />
-          <TrengerDuHjelpPanelSM />
-        </>
-      )}
-      {(!showTiltakspakke2 || !skjemaType) && (
-        <MotebehovPanelSM motebehov={dialogmoteData.data?.motebehov} />
-      )}
       <MoteinnkallingPanel
         moteinnkalling={dialogmoteData.data?.moteinnkalling}
       />
+      {!skjemaType && (
+        <MotebehovPanelSM motebehov={dialogmoteData.data?.motebehov} />
+      )}
       <ReferaterPanel referater={dialogmoteData.data?.referater} />
+
+      <BodyLong size="large" className="mb-6">
+        {texts.tiltakspakke2Intro}
+      </BodyLong>
+      <Dialogmote1PanelSM />
+      <DialogmoteMedNavPanelSM skjemaType={skjemaType} />
+      <TrengerDuHjelpPanelSM />
     </>
   );
 };
@@ -76,6 +85,8 @@ const Home: NextPage = () => {
   const dialogmoteData = useDialogmoteDataSM();
   useTiltakspakke2Telemetry("oversikt_sykmeldt", dialogmoteData.data);
 
+  const showTiltakspakke2 = isInTiltaksgruppe(dialogmoteData.data);
+
   return (
     <SykmeldtSide title={texts.title}>
       <Content dialogmoteData={dialogmoteData} />
@@ -83,7 +94,7 @@ const Home: NextPage = () => {
       {/* For booking interviews July 2025 */}
       <UxSignalsPanel />
 
-      {!isInTiltaksgruppe(dialogmoteData.data) && (
+      {!showTiltakspakke2 && (
         <VeilederGuidePanel>
           <InfoOmDialogmote>
             <BodyLong spacing>
@@ -94,7 +105,7 @@ const Home: NextPage = () => {
         </VeilederGuidePanel>
       )}
 
-      <VideoPanel />
+      {!showTiltakspakke2 && <VideoPanel />}
     </SykmeldtSide>
   );
 };
