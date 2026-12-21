@@ -9,8 +9,6 @@ import type { DialogmoteData } from "@/types/shared/dialogmote";
 import type { Tiltakspakke2Gruppe } from "@/types/shared/tiltakspakke2";
 import { render, screen } from "../../../test/testUtils";
 
-const videoHeading = { name: "En film om dialogmøter" };
-
 const isBefore = (first: HTMLElement, second: HTMLElement) =>
   !!(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
 
@@ -29,7 +27,7 @@ describe("landing page arbeidsgiver with tiltakspakke 2", () => {
       ),
     );
 
-  it("shows the meeting status above the new panels and hides the film for the tiltaksgruppe", async () => {
+  it("shows the meeting status above the new panels for the tiltaksgruppe", async () => {
     mockDialogmoteData("tiltak", {
       moteinnkalling: createInnkallelseBrev(),
       referater: [
@@ -55,16 +53,19 @@ describe("landing page arbeidsgiver with tiltakspakke 2", () => {
 
     expect(isBefore(innkalling, referat)).toBe(true);
     expect(isBefore(referat, dialogmote1)).toBe(true);
-    expect(screen.queryByRole("heading", videoHeading)).not.toBeInTheDocument();
   });
 
-  it("keeps the film for the control group", async () => {
-    mockDialogmoteData("kontroll");
+  it("keeps the current page for the control group", async () => {
+    mockDialogmoteData("kontroll", {
+      moteinnkalling: createInnkallelseBrev(),
+    });
 
     render(<Home />);
 
     expect(
-      await screen.findByRole("heading", videoHeading),
+      await screen.findByRole("heading", {
+        name: "Du er innkalt til dialogmøte",
+      }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Dialogmøte 1" }),

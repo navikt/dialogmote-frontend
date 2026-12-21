@@ -37,8 +37,6 @@ describe("landing page sykmeldt with tiltakspakke 2", () => {
       ),
     );
 
-  const videoHeading = { name: "En film om dialogmøter" };
-
   const isBefore = (first: HTMLElement, second: HTMLElement) =>
     !!(
       first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
@@ -55,7 +53,6 @@ describe("landing page sykmeldt with tiltakspakke 2", () => {
     expect(
       screen.queryByRole("link", veilederInfoLink),
     ).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", videoHeading)).not.toBeInTheDocument();
   });
 
   it("shows the meeting status above the new panels for the tiltaksgruppe", async () => {
@@ -94,7 +91,6 @@ describe("landing page sykmeldt with tiltakspakke 2", () => {
     expect(
       await screen.findByRole("link", veilederInfoLink),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", videoHeading)).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Dialogmøte 1" }),
     ).not.toBeInTheDocument();

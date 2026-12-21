@@ -16,7 +16,6 @@ import { useTiltakspakke2Telemetry } from "@/common/components/tiltakspakke2/use
 import UxSignalsPanel from "@/common/components/ux-signals-panel/ux-signals-panel";
 import InfoOmDialogmote from "@/common/components/veileder/InfoOmDialogmoter";
 import VeilederGuidePanel from "@/common/components/veileder/VeilederGuidePanel";
-import VideoPanel from "@/common/components/video/VideoPanel";
 import type { DialogmoteData } from "@/types/shared/dialogmote";
 
 const texts = {
@@ -85,8 +84,6 @@ const Home: NextPage = () => {
   const dialogmoteData = useDialogmoteDataSM();
   useTiltakspakke2Telemetry("oversikt_sykmeldt", dialogmoteData.data);
 
-  const showTiltakspakke2 = isInTiltaksgruppe(dialogmoteData.data);
-
   return (
     <SykmeldtSide title={texts.title}>
       <Content dialogmoteData={dialogmoteData} />
@@ -94,7 +91,7 @@ const Home: NextPage = () => {
       {/* For booking interviews July 2025 */}
       <UxSignalsPanel />
 
-      {!showTiltakspakke2 && (
+      {!isInTiltaksgruppe(dialogmoteData.data) && (
         <VeilederGuidePanel>
           <InfoOmDialogmote>
             <BodyLong spacing>
@@ -104,8 +101,6 @@ const Home: NextPage = () => {
           </InfoOmDialogmote>
         </VeilederGuidePanel>
       )}
-
-      {!showTiltakspakke2 && <VideoPanel />}
     </SykmeldtSide>
   );
 };

@@ -13,7 +13,6 @@ import DialogmoteMedNavPanelAG from "@/common/components/tiltakspakke2/Dialogmot
 import { getDialogmoteMedNavSkjemaType } from "@/common/components/tiltakspakke2/getDialogmoteMedNavSkjemaType";
 import { isInTiltaksgruppe } from "@/common/components/tiltakspakke2/isInTiltaksgruppe";
 import { useTiltakspakke2Telemetry } from "@/common/components/tiltakspakke2/useTiltakspakke2Telemetry";
-import VideoPanel from "@/common/components/video/VideoPanel";
 import type { DialogmoteData } from "@/types/shared/dialogmote";
 
 const texts = {
@@ -87,7 +86,6 @@ const Home: NextPage = () => {
   return (
     <ArbeidsgiverSide title={texts.title}>
       <Content dialogmoteData={dialogmoteData} />
-      {!isInTiltaksgruppe(dialogmoteData.data) && <VideoPanel />}
       <PersonvernInfo />
     </ArbeidsgiverSide>
   );
