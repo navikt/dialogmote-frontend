@@ -1,4 +1,4 @@
-import { BodyLong, Heading, Skeleton } from "@navikt/ds-react";
+import { BodyLong, Box, Heading, Skeleton, VStack } from "@navikt/ds-react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { NextPage } from "next";
 import { useDialogmoteDataAG } from "@/common/api/queries/arbeidsgiver/dialogmoteDataQueryAG";
@@ -75,20 +75,22 @@ const Content = ({ dialogmoteData }: Props) => {
         <InfoTilArbeidsgiver kompakt />
       </ReferaterPanel>
 
-      <section className="mb-8 mt-4 flex flex-col">
+      <VStack as="section" marginBlock="space-16 space-32">
         <Heading size="large" level="2" spacing>
           {texts.omDialogmoter}
         </Heading>
-        <BodyLong size="large" className="mb-8">
+        <BodyLong size="large" spacing>
           {texts.tiltakspakke2Intro}
         </BodyLong>
         <Dialogmote1PanelAG variant="section" />
-        <hr
-          className="mb-10"
-          style={{ borderColor: "var(--ax-border-neutral-subtle)" }}
-        />
-        <DialogmoteMedNavPanelAG skjemaType={skjemaType} variant="section" />
-      </section>
+        <Box
+          borderWidth="1 0 0 0"
+          borderColor="neutral-subtle"
+          paddingBlock="space-40 space-0"
+        >
+          <DialogmoteMedNavPanelAG skjemaType={skjemaType} variant="section" />
+        </Box>
+      </VStack>
     </>
   );
 };

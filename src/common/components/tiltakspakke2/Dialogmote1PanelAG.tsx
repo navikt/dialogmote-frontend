@@ -1,5 +1,12 @@
 import { ExternalLinkIcon } from "@navikt/aksel-icons";
-import { Accordion, BodyLong, Heading, Link, List } from "@navikt/ds-react";
+import {
+  Accordion,
+  BodyLong,
+  BodyShort,
+  Heading,
+  Link,
+  List,
+} from "@navikt/ds-react";
 import DialogmotePanel, {
   type DialogmotePanelVariant,
 } from "@/common/components/panel/DialogmotePanel";
@@ -18,7 +25,9 @@ const Dialogmote1PanelAG = ({
     variant={variant}
     icon={
       variant === "section" ? (
-        <span className="font-semibold">1</span>
+        <BodyShort as="span" size="large" weight="semibold">
+          1
+        </BodyShort>
       ) : undefined
     }
     meta={

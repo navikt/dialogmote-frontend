@@ -1,4 +1,4 @@
-import { BodyLong, Heading } from "@navikt/ds-react";
+import { BodyLong, BodyShort, Heading } from "@navikt/ds-react";
 import { MotebehovSubmitButton } from "@/common/components/motebehov/MotebehovSubmitButton";
 import DialogmotePanel, {
   type DialogmotePanelVariant,
@@ -17,7 +17,9 @@ const DialogmoteMedNavPanelAG = ({ skjemaType, variant }: Props) => {
       variant={variant}
       icon={
         variant === "section" ? (
-          <span className="font-semibold">2</span>
+          <BodyShort as="span" size="large" weight="semibold">
+            2
+          </BodyShort>
         ) : undefined
       }
       meta={

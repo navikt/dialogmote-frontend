@@ -4,7 +4,15 @@ import {
   LocationPinIcon,
   VideoIcon,
 } from "@navikt/aksel-icons";
-import { BodyShort, Button, InfoCard, LocalAlert } from "@navikt/ds-react";
+import {
+  BodyShort,
+  Box,
+  Button,
+  InfoCard,
+  List,
+  LocalAlert,
+  VStack,
+} from "@navikt/ds-react";
 import NextLink from "next/link";
 import { Events } from "@/common/analytics/events";
 import { useLandingUrl } from "@/common/hooks/routeHooks";
@@ -67,28 +75,30 @@ const Motedetaljer = ({ moteinnkalling }: { moteinnkalling: Brev }) => {
   const sted = erVideomote ? "Videomøte" : moteinnkalling.sted;
 
   return (
-    <ul className="flex flex-col gap-2">
-      <li className="flex items-center gap-2">
-        <ClockIcon aria-hidden fontSize="1.5rem" />
-        <BodyShort>
-          <span className="sr-only">Tidspunkt: </span>
-          {formatMotetid(moteinnkalling.tid)}
+    <List>
+      <List.Item icon={<ClockIcon aria-hidden />}>
+        <BodyShort as="span" visuallyHidden>
+          Tidspunkt:{" "}
         </BodyShort>
-      </li>
+        {formatMotetid(moteinnkalling.tid)}
+      </List.Item>
       {sted && (
-        <li className="flex items-center gap-2">
-          {erVideomote ? (
-            <VideoIcon aria-hidden fontSize="1.5rem" />
-          ) : (
-            <LocationPinIcon aria-hidden fontSize="1.5rem" />
-          )}
-          <BodyShort>
-            <span className="sr-only">Sted: </span>
-            {sted}
+        <List.Item
+          icon={
+            erVideomote ? (
+              <VideoIcon aria-hidden />
+            ) : (
+              <LocationPinIcon aria-hidden />
+            )
+          }
+        >
+          <BodyShort as="span" visuallyHidden>
+            Sted:{" "}
           </BodyShort>
-        </li>
+          {sted}
+        </List.Item>
       )}
-    </ul>
+    </List>
   );
 };
 
@@ -129,31 +139,31 @@ const MoteinnkallingKort = ({ moteinnkalling }: Props) => {
   const harSvart = !!moteinnkalling.svar;
 
   return (
-    <InfoCard data-color={erAvlyst ? "neutral" : "info"} className="mb-8">
-      <InfoCard.Header icon={<CalendarIcon aria-hidden />}>
-        <InfoCard.Title as="h2">{texts.title}</InfoCard.Title>
-      </InfoCard.Header>
-      <InfoCard.Content>
-        <div className="flex flex-col gap-4">
-          {!erAvlyst && <Motedetaljer moteinnkalling={moteinnkalling} />}
-          <Status moteinnkalling={moteinnkalling} />
-          <div className="w-fit">
-            <NextLink href={`${landingUrl}/moteinnkalling`} passHref>
-              <Button
-                onClick={() => {
-                  trackEvent(texts.trackingName, {
-                    read: `${!!moteinnkalling.lestDato}`,
-                    responded: `${harSvart}`,
-                  });
-                }}
-              >
-                {harSvart ? texts.buttonTextSvart : texts.buttonText}
-              </Button>
-            </NextLink>
-          </div>
-        </div>
-      </InfoCard.Content>
-    </InfoCard>
+    <Box marginBlock="space-0 space-32">
+      <InfoCard data-color={erAvlyst ? "neutral" : "info"}>
+        <InfoCard.Header icon={<CalendarIcon aria-hidden />}>
+          <InfoCard.Title as="h2">{texts.title}</InfoCard.Title>
+        </InfoCard.Header>
+        <InfoCard.Content>
+          <VStack gap="space-16" align="start">
+            {!erAvlyst && <Motedetaljer moteinnkalling={moteinnkalling} />}
+            <Status moteinnkalling={moteinnkalling} />
+            <Button
+              as={NextLink}
+              href={`${landingUrl}/moteinnkalling`}
+              onClick={() => {
+                trackEvent(texts.trackingName, {
+                  read: `${!!moteinnkalling.lestDato}`,
+                  responded: `${harSvart}`,
+                });
+              }}
+            >
+              {harSvart ? texts.buttonTextSvart : texts.buttonText}
+            </Button>
+          </VStack>
+        </InfoCard.Content>
+      </InfoCard>
+    </Box>
   );
 };
 

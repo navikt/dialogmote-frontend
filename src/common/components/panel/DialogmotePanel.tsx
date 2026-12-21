@@ -1,4 +1,11 @@
-import { BodyShort, Box, Heading, type HeadingProps } from "@navikt/ds-react";
+import {
+  BodyShort,
+  Box,
+  Heading,
+  type HeadingProps,
+  HStack,
+  VStack,
+} from "@navikt/ds-react";
 import type { ReactNode } from "react";
 import CircledIcon from "@/common/components/icon/CircledIcon";
 
@@ -27,11 +34,16 @@ const DialogmotePanel = ({
 }: Props) => {
   if (variant === "section") {
     return (
-      <section className={`mb-10 flex flex-col gap-4 ${className ?? ""}`}>
+      <VStack
+        as="section"
+        gap="space-16"
+        marginBlock="space-0 space-40"
+        className={className}
+      >
         {title && (
-          <div className="flex items-center gap-4">
+          <HStack gap="space-16" align="center" wrap={false}>
             {icon && <CircledIcon icon={icon} />}
-            <div>
+            <VStack>
               <Heading
                 size={headingLevel === "2" || icon ? "medium" : "small"}
                 level={headingLevel ?? "3"}
@@ -39,11 +51,11 @@ const DialogmotePanel = ({
                 {title}
               </Heading>
               {meta && <BodyShort textColor="subtle">{meta}</BodyShort>}
-            </div>
-          </div>
+            </VStack>
+          </HStack>
         )}
         {children}
-      </section>
+      </VStack>
     );
   }
 
