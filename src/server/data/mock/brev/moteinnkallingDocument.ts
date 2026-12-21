@@ -15,7 +15,7 @@ const meetingTimeComponent = new DocumentComponentBuilder()
 const meetingPlaceComponent = new DocumentComponentBuilder()
   .withType("PARAGRAPH")
   .withTitle("Møtested")
-  .withText("Videomøte på Teams")
+  .withText("Videomøte")
   .build();
 
 const videoLinkComponent = new DocumentComponentBuilder()

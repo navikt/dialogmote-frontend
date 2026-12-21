@@ -29,13 +29,15 @@ export const dialogmoteInnkallingScenario: MockSetup = new TestScenarioBuilder()
       .withDocument(endretReferatDocument)
       .build(),
   )
-  .withBrev(
-    new BrevBuilder()
+  .withBrev({
+    ...new BrevBuilder()
       .witUuid("125")
       .withBrevtype("INNKALT")
       .withCreatedAt(leggTilDagerPaDato(new Date(), -7))
       .withTid(leggTilDagerPaDato(new Date(), 40))
       .withDocument(moteinnkallingDocument)
       .build(),
-  )
+    sted: "Digitalt",
+    videoLink: "https://video.nav.no/webapp2",
+  })
   .build();

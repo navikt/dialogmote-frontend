@@ -1,21 +1,40 @@
 import { BodyLong, Heading } from "@navikt/ds-react";
 import { MotebehovSubmitButton } from "@/common/components/motebehov/MotebehovSubmitButton";
-import DialogmotePanel from "@/common/components/panel/DialogmotePanel";
+import DialogmotePanel, {
+  type DialogmotePanelVariant,
+} from "@/common/components/panel/DialogmotePanel";
 import type { MotebehovSkjemaType } from "@/types/shared/motebehov";
 
 interface Props {
   skjemaType?: MotebehovSkjemaType;
+  variant?: DialogmotePanelVariant;
 }
 
-const DialogmoteMedNavPanelAG = ({ skjemaType }: Props) => {
+const DialogmoteMedNavPanelAG = ({ skjemaType, variant }: Props) => {
   return (
-    <DialogmotePanel title="Dialogmøter med Nav">
+    <DialogmotePanel
+      title="Dialogmøter med Nav"
+      variant={variant}
+      icon={
+        variant === "section" ? (
+          <span className="font-semibold">2</span>
+        ) : undefined
+      }
+      meta={
+        variant === "section"
+          ? "Med arbeidstakeren og Nav, før 26 uker"
+          : undefined
+      }
+    >
       <BodyLong>
         Dialogmøte med Nav er et møte mellom deg, arbeidstakeren, en
         Nav-veileder og eventuelt sykmelder for å finne ut hva som skal til for
         at arbeidstakeren din kommer tilbake i arbeid.
       </BodyLong>
-      <Heading size="small" level="3">
+      <Heading
+        size={variant === "section" ? "xsmall" : "small"}
+        level={variant === "section" ? "4" : "3"}
+      >
         Når er det første dialogmøte med Nav?
       </Heading>
       <BodyLong>
