@@ -16,7 +16,6 @@ import { useTiltakspakke2Telemetry } from "@/common/components/tiltakspakke2/use
 import UxSignalsPanel from "@/common/components/ux-signals-panel/ux-signals-panel";
 import InfoOmDialogmote from "@/common/components/veileder/InfoOmDialogmoter";
 import VeilederGuidePanel from "@/common/components/veileder/VeilederGuidePanel";
-import VideoPanel from "@/common/components/video/VideoPanel";
 import type { DialogmoteData } from "@/types/shared/dialogmote";
 
 const texts = {
@@ -49,25 +48,34 @@ const Content = ({ dialogmoteData }: Props) => {
     dialogmoteData.data?.motebehov,
   );
 
+  if (!showTiltakspakke2) {
+    return (
+      <>
+        <MotebehovPanelSM motebehov={dialogmoteData.data?.motebehov} />
+        <MoteinnkallingPanel
+          moteinnkalling={dialogmoteData.data?.moteinnkalling}
+        />
+        <ReferaterPanel referater={dialogmoteData.data?.referater} />
+      </>
+    );
+  }
+
   return (
     <>
-      {showTiltakspakke2 && (
-        <>
-          <BodyLong size="large" className="mb-6">
-            {texts.tiltakspakke2Intro}
-          </BodyLong>
-          <Dialogmote1PanelSM />
-          <DialogmoteMedNavPanelSM skjemaType={skjemaType} />
-          <TrengerDuHjelpPanelSM />
-        </>
-      )}
-      {(!showTiltakspakke2 || !skjemaType) && (
-        <MotebehovPanelSM motebehov={dialogmoteData.data?.motebehov} />
-      )}
       <MoteinnkallingPanel
         moteinnkalling={dialogmoteData.data?.moteinnkalling}
       />
+      {!skjemaType && (
+        <MotebehovPanelSM motebehov={dialogmoteData.data?.motebehov} />
+      )}
       <ReferaterPanel referater={dialogmoteData.data?.referater} />
+
+      <BodyLong size="large" className="mb-6">
+        {texts.tiltakspakke2Intro}
+      </BodyLong>
+      <Dialogmote1PanelSM />
+      <DialogmoteMedNavPanelSM skjemaType={skjemaType} />
+      <TrengerDuHjelpPanelSM />
     </>
   );
 };
@@ -93,8 +101,6 @@ const Home: NextPage = () => {
           </InfoOmDialogmote>
         </VeilederGuidePanel>
       )}
-
-      <VideoPanel />
     </SykmeldtSide>
   );
 };

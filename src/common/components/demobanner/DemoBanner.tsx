@@ -125,6 +125,9 @@ export const DemoBanner = () => {
                   Endret Dialogmøte (ENDRET)
                 </option>
                 <option value="DIALOGMOTE_AVLYST">Avlyst Dialogmøte</option>
+                <option value="DIALOGMOTE_REFERAT">
+                  Referat etter dialogmøte
+                </option>
               </optgroup>
             </Select>
           </HStack>

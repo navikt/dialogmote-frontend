@@ -2,6 +2,7 @@ import { dialogmoteAvlystScenario } from "@/server/data/mock/testscenarios/dialo
 import { dialogmoteEndretScenario } from "@/server/data/mock/testscenarios/dialogmote/dialogmoteEndretScenario";
 import { dialogmoteEndretV2Scenario } from "@/server/data/mock/testscenarios/dialogmote/dialogmoteEndretV2Scenario";
 import { dialogmoteInnkallingScenario } from "@/server/data/mock/testscenarios/dialogmote/dialogmoteInnkallingScenario";
+import { dialogmoteReferatScenario } from "@/server/data/mock/testscenarios/dialogmote/dialogmoteReferatScenario";
 import { meldbehovScenario } from "@/server/data/mock/testscenarios/meldbehov/meldbehovScenario";
 import { motebehovMeldtScenario } from "@/server/data/mock/testscenarios/meldbehov/motebehovMeldtScenario";
 import { motebehovSvartJaScenario } from "@/server/data/mock/testscenarios/svarbehov/motebehovSvartJaScenario";
@@ -28,6 +29,8 @@ export const getMockSetupForScenario = (scenario: TestScenario) => {
       return dialogmoteEndretV2Scenario;
     case "DIALOGMOTE_AVLYST":
       return dialogmoteAvlystScenario;
+    case "DIALOGMOTE_REFERAT":
+      return dialogmoteReferatScenario;
   }
 };
 

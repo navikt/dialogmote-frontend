@@ -13,7 +13,6 @@ import DialogmoteMedNavPanelAG from "@/common/components/tiltakspakke2/Dialogmot
 import { getDialogmoteMedNavSkjemaType } from "@/common/components/tiltakspakke2/getDialogmoteMedNavSkjemaType";
 import { isInTiltaksgruppe } from "@/common/components/tiltakspakke2/isInTiltaksgruppe";
 import { useTiltakspakke2Telemetry } from "@/common/components/tiltakspakke2/useTiltakspakke2Telemetry";
-import VideoPanel from "@/common/components/video/VideoPanel";
 import type { DialogmoteData } from "@/types/shared/dialogmote";
 
 const texts = {
@@ -45,26 +44,37 @@ const Content = ({ dialogmoteData }: Props) => {
     dialogmoteData.data?.motebehov,
   );
 
+  if (!showTiltakspakke2) {
+    return (
+      <>
+        <MotebehovPanelAG motebehov={dialogmoteData.data?.motebehov} />
+        <MoteinnkallingPanel
+          moteinnkalling={dialogmoteData.data?.moteinnkalling}
+        />
+        <ReferaterPanel referater={dialogmoteData.data?.referater}>
+          <InfoTilArbeidsgiver />
+        </ReferaterPanel>
+      </>
+    );
+  }
+
   return (
     <>
-      {showTiltakspakke2 && (
-        <>
-          <BodyLong size="large" className="mb-6">
-            {texts.tiltakspakke2Intro}
-          </BodyLong>
-          <Dialogmote1PanelAG />
-          <DialogmoteMedNavPanelAG skjemaType={skjemaType} />
-        </>
-      )}
-      {(!showTiltakspakke2 || !skjemaType) && (
-        <MotebehovPanelAG motebehov={dialogmoteData.data?.motebehov} />
-      )}
       <MoteinnkallingPanel
         moteinnkalling={dialogmoteData.data?.moteinnkalling}
       />
+      {!skjemaType && (
+        <MotebehovPanelAG motebehov={dialogmoteData.data?.motebehov} />
+      )}
       <ReferaterPanel referater={dialogmoteData.data?.referater}>
         <InfoTilArbeidsgiver />
       </ReferaterPanel>
+
+      <BodyLong size="large" className="mb-6">
+        {texts.tiltakspakke2Intro}
+      </BodyLong>
+      <Dialogmote1PanelAG />
+      <DialogmoteMedNavPanelAG skjemaType={skjemaType} />
     </>
   );
 };
@@ -76,7 +86,6 @@ const Home: NextPage = () => {
   return (
     <ArbeidsgiverSide title={texts.title}>
       <Content dialogmoteData={dialogmoteData} />
-      <VideoPanel />
       <PersonvernInfo />
     </ArbeidsgiverSide>
   );
