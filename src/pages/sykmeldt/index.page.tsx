@@ -1,9 +1,10 @@
-import { BodyLong, Skeleton } from "@navikt/ds-react";
+import { BodyLong, Box, Heading, Skeleton, VStack } from "@navikt/ds-react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { NextPage } from "next";
 import { useDialogmoteDataSM } from "@/common/api/queries/sykmeldt/dialogmoteDataQuerySM";
 import { KontaktOssLink } from "@/common/components/kontaktoss/KontaktOssLink";
 import { MotebehovPanelSM } from "@/common/components/motebehov/panel/MotebehovPanelSM";
+import MoteinnkallingKort from "@/common/components/moteinnkalling/MoteinnkallingKort";
 import MoteinnkallingPanel from "@/common/components/moteinnkalling/MoteinnkallingPanel";
 import { SykmeldtSide } from "@/common/components/page/SykmeldtSide";
 import ReferaterPanel from "@/common/components/referat/ReferaterPanel";
@@ -23,6 +24,7 @@ const texts = {
   text1:
     "Ønsker du å snakke med Nav om sykepenger eller noe annet enn det vi skal snakke om i et dialogmøte, kan du ",
   text2: "kontakte oss på andre måter.",
+  omDialogmoter: "Om dialogmøter",
   tiltakspakke2Intro:
     "Det første dialogmøtet har du med lederen din. Senere i forløpet er det dialogmøte med Nav.",
 };
@@ -62,19 +64,34 @@ const Content = ({ dialogmoteData }: Props) => {
 
   return (
     <>
-      <MoteinnkallingPanel
+      <MoteinnkallingKort
         moteinnkalling={dialogmoteData.data?.moteinnkalling}
       />
       {!skjemaType && (
         <MotebehovPanelSM motebehov={dialogmoteData.data?.motebehov} />
       )}
-      <ReferaterPanel referater={dialogmoteData.data?.referater} />
+      <ReferaterPanel
+        referater={dialogmoteData.data?.referater}
+        variant="section"
+      />
 
-      <BodyLong size="large" className="mb-6">
-        {texts.tiltakspakke2Intro}
-      </BodyLong>
-      <Dialogmote1PanelSM />
-      <DialogmoteMedNavPanelSM skjemaType={skjemaType} />
+      <VStack as="section" marginBlock="space-16 space-32">
+        <Heading size="large" level="2" spacing>
+          {texts.omDialogmoter}
+        </Heading>
+        <BodyLong size="large" spacing>
+          {texts.tiltakspakke2Intro}
+        </BodyLong>
+        <Dialogmote1PanelSM variant="section" />
+        <Box
+          borderWidth="1 0 0 0"
+          borderColor="neutral-subtle"
+          paddingBlock="space-40 space-0"
+        >
+          <DialogmoteMedNavPanelSM skjemaType={skjemaType} variant="section" />
+        </Box>
+      </VStack>
+
       <TrengerDuHjelpPanelSM />
     </>
   );

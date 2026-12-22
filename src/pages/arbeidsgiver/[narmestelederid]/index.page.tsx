@@ -1,8 +1,9 @@
-import { BodyLong, Skeleton } from "@navikt/ds-react";
+import { BodyLong, Box, Heading, Skeleton, VStack } from "@navikt/ds-react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { NextPage } from "next";
 import { useDialogmoteDataAG } from "@/common/api/queries/arbeidsgiver/dialogmoteDataQueryAG";
 import { MotebehovPanelAG } from "@/common/components/motebehov/panel/MotebehovPanelAG";
+import MoteinnkallingKort from "@/common/components/moteinnkalling/MoteinnkallingKort";
 import MoteinnkallingPanel from "@/common/components/moteinnkalling/MoteinnkallingPanel";
 import ArbeidsgiverSide from "@/common/components/page/ArbeidsgiverSide";
 import PersonvernInfo from "@/common/components/personvern/PersonvernInfo";
@@ -19,6 +20,7 @@ const texts = {
   title: "Dialogmøter",
   infoOmDialogmoter:
     "I et dialogmøte går vi gjennom situasjonen og planlegger veien videre. De som deltar, er du, arbeidstakeren og en veileder fra Nav-kontoret, eventuelt også den som sykmelder arbeidstakeren.",
+  omDialogmoter: "Om dialogmøter",
   tiltakspakke2Intro:
     "Det første møtet er du som arbeidsgiver ansvarlig for, men senere i forløpet er det Nav som kaller inn til møtene dersom det er behov.",
 };
@@ -60,21 +62,35 @@ const Content = ({ dialogmoteData }: Props) => {
 
   return (
     <>
-      <MoteinnkallingPanel
+      <MoteinnkallingKort
         moteinnkalling={dialogmoteData.data?.moteinnkalling}
       />
       {!skjemaType && (
         <MotebehovPanelAG motebehov={dialogmoteData.data?.motebehov} />
       )}
-      <ReferaterPanel referater={dialogmoteData.data?.referater}>
-        <InfoTilArbeidsgiver />
+      <ReferaterPanel
+        referater={dialogmoteData.data?.referater}
+        variant="section"
+      >
+        <InfoTilArbeidsgiver kompakt />
       </ReferaterPanel>
 
-      <BodyLong size="large" className="mb-6">
-        {texts.tiltakspakke2Intro}
-      </BodyLong>
-      <Dialogmote1PanelAG />
-      <DialogmoteMedNavPanelAG skjemaType={skjemaType} />
+      <VStack as="section" marginBlock="space-16 space-32">
+        <Heading size="large" level="2" spacing>
+          {texts.omDialogmoter}
+        </Heading>
+        <BodyLong size="large" spacing>
+          {texts.tiltakspakke2Intro}
+        </BodyLong>
+        <Dialogmote1PanelAG variant="section" />
+        <Box
+          borderWidth="1 0 0 0"
+          borderColor="neutral-subtle"
+          paddingBlock="space-40 space-0"
+        >
+          <DialogmoteMedNavPanelAG skjemaType={skjemaType} variant="section" />
+        </Box>
+      </VStack>
     </>
   );
 };

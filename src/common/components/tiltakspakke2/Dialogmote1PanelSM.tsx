@@ -1,13 +1,37 @@
 import { ExternalLinkIcon } from "@navikt/aksel-icons";
-import { Accordion, BodyLong, Box, Link, List } from "@navikt/ds-react";
-import DialogmotePanel from "@/common/components/panel/DialogmotePanel";
+import {
+  Accordion,
+  BodyLong,
+  BodyShort,
+  Box,
+  Link,
+  List,
+} from "@navikt/ds-react";
+import DialogmotePanel, {
+  type DialogmotePanelVariant,
+} from "@/common/components/panel/DialogmotePanel";
 import { IDEBANKEN_SAMTALER_VED_SYKEFRAVAER_URL } from "@/common/constants/staticUrls";
 import { tiltakspakke2InnholdTracker } from "@/observability/tiltakspakke2Telemetry";
 
 const track = tiltakspakke2InnholdTracker("oversikt_sykmeldt");
 
-const Dialogmote1PanelSM = () => (
-  <DialogmotePanel title="Dialogmøte 1">
+const Dialogmote1PanelSM = ({
+  variant,
+}: {
+  variant?: DialogmotePanelVariant;
+}) => (
+  <DialogmotePanel
+    title="Dialogmøte 1"
+    variant={variant}
+    icon={
+      variant === "section" ? (
+        <BodyShort as="span" size="large" weight="semibold">
+          1
+        </BodyShort>
+      ) : undefined
+    }
+    meta={variant === "section" ? "Med lederen din, innen sju uker" : undefined}
+  >
     <BodyLong>
       Er du 100 % sykmeldt, skal lederen din som hovedregel invitere til
       dialogmøte 1 innen sju uker. Du kan også selv ta initiativ. Er du delvis i

@@ -1,20 +1,49 @@
 import { ExternalLinkIcon } from "@navikt/aksel-icons";
-import { Accordion, BodyLong, Heading, Link, List } from "@navikt/ds-react";
-import DialogmotePanel from "@/common/components/panel/DialogmotePanel";
+import {
+  Accordion,
+  BodyLong,
+  BodyShort,
+  Heading,
+  Link,
+  List,
+} from "@navikt/ds-react";
+import DialogmotePanel, {
+  type DialogmotePanelVariant,
+} from "@/common/components/panel/DialogmotePanel";
 import { IDEBANKEN_SAMTALER_VED_SYKEFRAVAER_URL } from "@/common/constants/staticUrls";
 import { tiltakspakke2InnholdTracker } from "@/observability/tiltakspakke2Telemetry";
 
 const track = tiltakspakke2InnholdTracker("oversikt_arbeidsgiver");
 
-const Dialogmote1PanelAG = () => (
-  <DialogmotePanel title="Dialogmøte 1">
+const Dialogmote1PanelAG = ({
+  variant,
+}: {
+  variant?: DialogmotePanelVariant;
+}) => (
+  <DialogmotePanel
+    title="Dialogmøte 1"
+    variant={variant}
+    icon={
+      variant === "section" ? (
+        <BodyShort as="span" size="large" weight="semibold">
+          1
+        </BodyShort>
+      ) : undefined
+    }
+    meta={
+      variant === "section" ? "Med arbeidstakeren, innen sju uker" : undefined
+    }
+  >
     <BodyLong>
       I dialogmøte 1 går du og arbeidstakeren din gjennom oppfølgingsplanen og
       oppdaterer den. Målet er å finne ut hva som skal til for å hindre at
       sykefraværet blir unødvendig langt.
     </BodyLong>
 
-    <Heading size="small" level="3">
+    <Heading
+      size={variant === "section" ? "xsmall" : "small"}
+      level={variant === "section" ? "4" : "3"}
+    >
       Når skal dere ha møtet?
     </Heading>
     <BodyLong>
