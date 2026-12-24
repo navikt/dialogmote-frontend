@@ -62,7 +62,7 @@
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2",
     "vitest-axe": "^0.1.0",
     "vitest-canvas-mock": "^1.2.0"
